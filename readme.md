@@ -83,7 +83,7 @@ npm run docs:preview
 | `.vitepress/tests/`, `playwright.config.mjs` | 원본 지도 렌더링 및 조작 회귀 테스트 |
 | `.github/workflows/pages.yml` | GitHub Pages 자동 빌드·배포 |
 
-웹에는 홈, 맵 4개, 멘토링 1주차 퀴즈, 정답 및 해설, 업데이트 이력을 제공합니다. 사이드바는 `학습 자료 → 멘토링 1주차 → 퀴즈 / 정답 및 해설` 순으로 묶고, 마지막 메뉴 항목에 `업데이트 이력`을 둡니다. README와 GUIDELINES는 `.vitepress/config.mjs`의 `srcExclude`로 제외하여 직접 URL로도 제공하지 않습니다. 이 설정은 GitHub Pages에 대한 제외이며, 공개 GitHub 저장소의 원문 접근 권한을 변경하지는 않습니다. 추가 Markdown은 사이드바 등록 여부와 관계없이 빌드될 수 있으므로 웹에 공개하지 않을 문서는 `srcExclude`에 추가합니다. Obsidian에서 웹 설정 폴더가 불필요하면 `.vitepress`와 `node_modules`를 제외 목록에 추가할 수 있습니다.
+웹에는 홈, 맵 4개, 멘토링 1주차 퀴즈, 정답 및 해설, 업데이트 이력을 제공합니다. 사이드바는 `학습 자료 → 멘토링 1주차 → 퀴즈 / 정답 및 해설` 순으로 묶고, 사이드바 하단의 이름·이메일 표시 바로 위에 `업데이트 이력` 링크를 둡니다. README와 GUIDELINES는 `.vitepress/config.mjs`의 `srcExclude`로 제외하여 직접 URL로도 제공하지 않습니다. 이 설정은 GitHub Pages에 대한 제외이며, 공개 GitHub 저장소의 원문 접근 권한을 변경하지는 않습니다. 추가 Markdown은 사이드바 등록 여부와 관계없이 빌드될 수 있으므로 웹에 공개하지 않을 문서는 `srcExclude`에 추가합니다. Obsidian에서 웹 설정 폴더가 불필요하면 `.vitepress`와 `node_modules`를 제외 목록에 추가할 수 있습니다.
 
 ### Mermaid 뷰어 선택
 
