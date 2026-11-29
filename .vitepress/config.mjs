@@ -81,7 +81,8 @@ const config = withMermaid(defineConfig({
           { text: '퀴즈', link: '/fisrt week/problem' },
           { text: '정답 및 해설', link: '/fisrt week/solution' }
         ] }
-      ] }
+      ] },
+      { text: '업데이트 이력', link: '/changelog' }
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/Mo-bile/SAP-Knowledge-Map' }],
     docFooter: { prev: '이전 문서', next: '다음 문서' },
