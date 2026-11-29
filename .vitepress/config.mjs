@@ -58,7 +58,9 @@ const config = withMermaid(defineConfig({
   transformPageData(pageData) {
     const learningTitle = {
       'mentoring/first-week/problem.md': '멘토링 1주차 퀴즈',
-      'mentoring/first-week/solution.md': '정답 및 해설'
+      'mentoring/first-week/solution.md': '정답 및 해설',
+      'mentoring/second-week/problem.md': '2주차 디버깅 실습 & 개념 퀴즈',
+      'mentoring/second-week/solution.md': '2주차 디버깅 해설 & 퀴즈 정답'
     }[pageData.filePath]
     if (learningTitle) pageData.title = learningTitle
     const map = maps.find(map => map.file === pageData.filePath)
@@ -80,6 +82,10 @@ const config = withMermaid(defineConfig({
         { text: '멘토링 1주차', collapsed: false, items: [
           { text: '퀴즈', link: '/fisrt week/problem' },
           { text: '정답 및 해설', link: '/fisrt week/solution' }
+        ] },
+        { text: '멘토링 2주차', collapsed: false, items: [
+          { text: '디버깅 실습 & 개념 퀴즈', link: '/mentoring/second-week/problem' }
+          // Keep the solution accessible by direct URL only until requested.
         ] }
       ] },
       { text: '업데이트 이력', link: '/changelog' }
