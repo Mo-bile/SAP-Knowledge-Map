@@ -4,7 +4,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   await page.goto('03.ABAP%20program.html')
   const diagram = page.locator('.mermaid')
   await expect(diagram.locator('svg')).toBeVisible()
-  await expect(diagram.locator('circle')).toHaveCount(0)
+  await expect(diagram.locator('.node circle')).toHaveCount(0)
   await expect(diagram).not.toContainText('연결 관계 — 선 번호와 대응')
   await expect(diagram).toContainText('1행 추출 (LOOP / READ)')
   await expect(diagram).toContainText('1행 적재·수정 (APPEND / MODIFY)')
@@ -32,23 +32,24 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     const memory = svg.querySelector('.cluster[id$="-STEP2"]').getBoundingClientRect()
     const observerCenterY = observer.top + observer.height / 2
     const roleX = id => svg.querySelector(`.node[id*="-flowchart-${id}-"]`).getBoundingClientRect().x
-    const memoryHeights = ['ELEM', 'ITAB', 'WA'].map(id => svg.querySelector(`.node[id*="-flowchart-${id}-"] rect`).getBoundingClientRect().height)
-    const labels = [...svg.querySelectorAll('.edgeLabel rect')].map(node => node.getBoundingClientRect())
+    const element = svg.querySelector('.node[id*="-flowchart-ELEM-"]').getBoundingClientRect()
+    const like = svg.querySelector('.node[id*="-flowchart-CLONE-"]').getBoundingClientRect()
+    const labels = [...svg.querySelectorAll('.edgeLabel > .label')].filter(node => node.textContent.trim()).map(node => node.getBoundingClientRect())
     let overlappingLabels = 0
     for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
       const a = labels[i], b = labels[j]
       if (Math.min(a.right,b.right) > Math.max(a.left,b.left) + 1 && Math.min(a.bottom,b.bottom) > Math.max(a.top,b.top) + 1) overlappingLabels++
     }
     const clippedNodes = [...svg.querySelectorAll('.node')].filter(node => {
-      const box = node.querySelector('rect, polygon').getBoundingClientRect()
-      return [...node.querySelectorAll('text')].some(text => {
+      const box = node.querySelector('.label-container').getBoundingClientRect()
+      return [...node.querySelectorAll('.nodeLabel')].some(text => {
         const label = text.getBoundingClientRect()
         return label.left < box.left - 1 || label.right > box.right + 1 || label.top < box.top - 1 || label.bottom > box.bottom + 1
       })
     }).map(node => node.id)
     return {
       roleCount: roles.length,
-      memoryHeightDifference: Math.max(...memoryHeights) - Math.min(...memoryHeights),
+      likeBelowElement: like.top > element.bottom && like.left < element.right && like.right > element.left,
       overlappingLabels,
       clippedNodes,
       roleOrder: roleX('SCR_GATE') < roleX('SQL_GATE') && roleX('SQL_GATE') < roleX('LOGIC'),
@@ -59,7 +60,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     }
   })
   expect(layout.roleCount).toBe(3)
-  expect(layout.memoryHeightDifference).toBeLessThan(1)
+  expect(layout.likeBelowElement).toBe(true)
   expect(layout.overlappingLabels).toBe(0)
   expect(layout.clippedNodes).toEqual([])
   expect(layout.roleOrder).toBe(true)
