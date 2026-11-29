@@ -65,7 +65,7 @@ npm run docs:preview
 
 ## 문서 추가 및 구조
 
-`maps/`와 `mentoring/first-week/`의 Markdown 파일이 단일 원본입니다. 웹용 학습 문서 복사본을 만들지 않습니다. 웹 홈은 맵별 소개를 담은 `index.md`이며, README와 GUIDELINES는 웹 빌드에서 제외됩니다. 소스 디렉터리를 정리해도 기존 공유 링크가 깨지지 않도록 VitePress `rewrites`로 공개 URL은 유지합니다. 맵은 기존 루트 URL, 1주차 자료는 기존 `fisrt%20week/` URL로 열립니다. 로컬·GitHub Markdown 링크는 실제 새 소스 경로를 사용합니다.
+`maps/`와 `mentoring/`의 주차별 Markdown 파일이 단일 원본입니다. 웹용 학습 문서 복사본을 만들지 않습니다. 웹 홈은 맵별 소개를 담은 `index.md`이며, README와 GUIDELINES는 웹 빌드에서 제외됩니다. 소스 디렉터리를 정리해도 기존 공유 링크가 깨지지 않도록 VitePress `rewrites`로 공개 URL은 유지합니다. 맵은 기존 루트 URL, 1주차 자료는 기존 `fisrt%20week/` URL로 열립니다. 2주차 자료는 `mentoring/second-week/` 경로로 열립니다. 로컬·GitHub Markdown 링크는 실제 새 소스 경로를 사용합니다.
 
 1. 맵은 `maps/`, 멘토링 자료는 `mentoring/`의 주차별 폴더에 `.md` 문서를 추가합니다. Mermaid는 기존처럼 `mermaid` 코드 블록으로 작성합니다. 작성 원칙은 [GUIDELINES.md](./GUIDELINES.md)를 따릅니다.
 2. 지도를 사이드바에 추가하려면 `.vitepress/maps.mjs`에 `file`, `title`, `description`을 추가합니다. 파일명과 경로는 실제 Markdown과 일치시킵니다. 배열 순서대로 사이드바에 `01.`, `02.` 형식의 번호가 자동으로 붙습니다. 일반 문서는 `.vitepress/config.mjs`의 사이드바에 추가합니다.
@@ -76,6 +76,7 @@ npm run docs:preview
 | :--- | :--- |
 | `maps/*.md` | 맵 4개의 학습 원본 |
 | `mentoring/first-week/*.md` | 멘토링 1주차 퀴즈·정답 및 해설 원본 |
+| `mentoring/second-week/*.md` | 멘토링 2주차 디버깅 실습·개념 퀴즈와 멘토용 해설 원본 |
 | `.vitepress/config.mjs`, `maps.mjs` | 사이트 및 탐색 설정 |
 | `index.md` | 맵별 소개와 퀴즈·해설로 연결하는 웹 홈 |
 | `changelog.md` | 날짜별 주요 콘텐츠·기능 업데이트 이력 |
@@ -83,7 +84,11 @@ npm run docs:preview
 | `.vitepress/tests/`, `playwright.config.mjs` | 원본 지도 렌더링 및 조작 회귀 테스트 |
 | `.github/workflows/pages.yml` | GitHub Pages 자동 빌드·배포 |
 
-웹에는 홈, 맵 4개, 멘토링 1주차 퀴즈, 정답 및 해설, 업데이트 이력을 제공합니다. 사이드바는 `학습 자료 → 멘토링 1주차 → 퀴즈 / 정답 및 해설` 순으로 묶고, 사이드바 하단의 이름·이메일 표시 바로 위에 `업데이트 이력` 링크를 둡니다. README와 GUIDELINES는 `.vitepress/config.mjs`의 `srcExclude`로 제외하여 직접 URL로도 제공하지 않습니다. 이 설정은 GitHub Pages에 대한 제외이며, 공개 GitHub 저장소의 원문 접근 권한을 변경하지는 않습니다. 추가 Markdown은 사이드바 등록 여부와 관계없이 빌드될 수 있으므로 웹에 공개하지 않을 문서는 `srcExclude`에 추가합니다. Obsidian에서 웹 설정 폴더가 불필요하면 `.vitepress`와 `node_modules`를 제외 목록에 추가할 수 있습니다.
+웹에는 홈, 맵 4개, 멘토링 1·2주차 자료, 업데이트 이력을 제공합니다. 사이드바의 `학습 자료` 아래에 주차별 메뉴를 두고, 사이드바 하단의 이름·이메일 표시 바로 위에 `업데이트 이력` 링크를 둡니다. 1주차는 퀴즈와 정답·해설을 모두 표시하고, 2주차는 디버깅 실습·개념 퀴즈만 표시합니다.
+
+2주차 정답·해설은 `mentoring/second-week/solution.html` 직접 URL로 접근할 수 있습니다. 공개 요청 전까지 홈·사이드바·문서 하단에 해당 링크를 추가하지 않습니다. 나중에 메뉴 공개 요청을 받으면 `.vitepress/config.mjs`의 2주차 항목과 홈에 해설 링크를 추가하고, 관련 탐색 테스트를 갱신합니다.
+
+README와 GUIDELINES는 `.vitepress/config.mjs`의 `srcExclude`로 제외하여 직접 URL로도 제공하지 않습니다. 이 설정은 GitHub Pages에 대한 제외이며, 공개 GitHub 저장소의 원문 접근 권한을 변경하지는 않습니다. 추가 Markdown은 사이드바 등록 여부와 관계없이 빌드될 수 있으므로 웹에 공개하지 않을 문서는 `srcExclude`에 추가합니다. Obsidian에서 웹 설정 폴더가 불필요하면 `.vitepress`와 `node_modules`를 제외 목록에 추가할 수 있습니다.
 
 ### Mermaid 뷰어 선택
 
