@@ -4,6 +4,8 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   await page.goto('03.ABAP%20program.html')
   const diagram = page.locator('.mermaid')
   await expect(diagram.locator('svg')).toBeVisible()
+  // The observation relationship belongs to the memory block, not only WA.
+  await expect(diagram.locator('.flowchart-link[id*="-L_STEP2_DEBUG_"]')).toHaveCount(1)
   const layout = await diagram.locator('svg').evaluate(svg => {
     const group = svg.querySelector('.cluster[id$="-STEP3"]')
     const roles = [...svg.querySelectorAll('.node')].filter(node => /-flowchart-(SCR_GATE|LOGIC|SQL_GATE)-/.test(node.id))
