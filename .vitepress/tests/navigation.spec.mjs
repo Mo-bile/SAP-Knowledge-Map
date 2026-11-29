@@ -4,7 +4,7 @@ const maps = [
   ['01.comprehensive%20map.html', [['PROG', '03.ABAP%20program.html'], ['SQL', '04.Open%20SQL.html'], ['DDIC', '02.DDIC.html']]],
   ['02.DDIC.html', [['TBL_DEF', '03.ABAP%20program.html'], ['DB', '04.Open%20SQL.html']]],
   ['03.ABAP%20program.html', [['GLO', '02.DDIC.html'], ['SQL_GATE', '04.Open%20SQL.html']]],
-  ['04.Open%20SQL.html', [['APP', '03.ABAP%20program.html'], ['DB', '02.DDIC.html'], ['MEM', '03.ABAP%20program.html']]]
+  ['04.Open%20SQL.html', [['REQ', '03.ABAP%20program.html'], ['DB', '02.DDIC.html'], ['MEM', '03.ABAP%20program.html']]]
 ]
 
 for (const [source, links] of maps) {
