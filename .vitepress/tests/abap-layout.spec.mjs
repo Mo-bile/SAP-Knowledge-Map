@@ -4,6 +4,9 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   await page.goto('03.ABAP%20program.html')
   const diagram = page.locator('.mermaid')
   await expect(diagram.locator('svg')).toBeVisible()
+  for (const pair of ['ELEM_SCR_GATE', 'ELEM_SQL_GATE', 'ITAB_SCR_GATE', 'ITAB_SQL_GATE', 'ITAB_LOGIC', 'WA_SQL_GATE', 'WA_LOGIC']) {
+    await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(1)
+  }
   // The observation relationship belongs to the memory block, not only WA.
   await expect(diagram.locator('.flowchart-link[id*="-L_STEP2_DEBUG_"]')).toHaveCount(1)
   const executionLink = diagram.locator('.flowchart-link[id*="-L_DEBUG_STEP3_"]')
@@ -18,8 +21,18 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     const observer = svg.querySelector('.node[id*="-flowchart-DEBUG-"]').getBoundingClientRect()
     const memory = svg.querySelector('.cluster[id$="-STEP2"]').getBoundingClientRect()
     const observerCenterY = observer.top + observer.height / 2
+    const roleX = id => svg.querySelector(`.node[id*="-flowchart-${id}-"]`).getBoundingClientRect().x
+    const clippedNodes = [...svg.querySelectorAll('.node')].filter(node => {
+      const box = node.querySelector('rect, polygon').getBoundingClientRect()
+      return [...node.querySelectorAll('text')].some(text => {
+        const label = text.getBoundingClientRect()
+        return label.left < box.left - 1 || label.right > box.right + 1 || label.top < box.top - 1 || label.bottom > box.bottom + 1
+      })
+    }).map(node => node.id)
     return {
       roleCount: roles.length,
+      clippedNodes,
+      roleOrder: roleX('SCR_GATE') < roleX('SQL_GATE') && roleX('SQL_GATE') < roleX('LOGIC'),
       observerAlongsideMemory: (observer.left >= memory.right || observer.right <= memory.left) && observerCenterY >= memory.top && observerCenterY <= memory.bottom,
       bottomGap: bounds.bottom - Math.max(...roleBounds.map(rect => rect.bottom)),
       observationGap: observer.top - bounds.bottom,
@@ -27,6 +40,8 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     }
   })
   expect(layout.roleCount).toBe(3)
+  expect(layout.clippedNodes).toEqual([])
+  expect(layout.roleOrder).toBe(true)
   expect(layout.observerAlongsideMemory).toBe(true)
   // Leave normal cluster padding, but catch the several empty node rows caused
   // by routing the observation edge from the whole subgraph.
