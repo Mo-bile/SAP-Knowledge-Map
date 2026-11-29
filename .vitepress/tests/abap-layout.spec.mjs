@@ -76,3 +76,46 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   // Allow room for the observation caption, but not several empty node rows.
   expect(layout.observationGap).toBeLessThanOrEqual(layout.roleHeight * 1.5)
 })
+
+test('ABAP arrowheads reach the SQL and debugging cards', async ({ page }) => {
+  await page.goto('03.ABAP%20program.html')
+  const diagram = page.locator('.mermaid')
+  await expect(diagram.locator('svg')).toBeVisible()
+  for (const theme of ['light', 'dark']) {
+    const before = await diagram.locator('svg').innerHTML()
+    const changed = await page.evaluate(theme => {
+      const dark = theme === 'dark'
+      const changed = document.documentElement.classList.contains('dark') !== dark
+      document.documentElement.classList.toggle('dark', dark)
+      return changed
+    }, theme)
+    if (changed) await page.waitForFunction(before => {
+      const svg = document.querySelector('.mermaid svg')
+      return svg && svg.innerHTML !== before
+    }, before)
+    for (const fullscreen of [false, true]) {
+      if (fullscreen) {
+        await diagram.focus()
+        await page.keyboard.press('Enter')
+      }
+      const scope = fullscreen ? page.getByRole('dialog', { name: 'Diagram viewer' }) : diagram
+      await expect(scope.locator('svg')).toBeVisible()
+      await expect.poll(() => scope.locator('svg').evaluate(svg => {
+        return [['STEP2_SQL_LAYER', 'SQL_GATE'], ['STEP3_DEBUG_LAYER', 'DEBUG']].flatMap(([edge, target]) => {
+          const path = svg.querySelector(`.flowchart-link[id*="-L_${edge}_"]`)
+          const card = svg.querySelector(`.node[id*="-flowchart-${target}-"] .label-container`).getBoundingClientRect()
+          const matrix = path.getScreenCTM()
+          const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(matrix)
+          const gap = (card.top - end.y) / Math.hypot(matrix.c, matrix.d)
+          // Leave only the normal arrowhead clearance, not an invisible group's padding.
+          return gap < -1 || gap > 12 || Math.abs(end.x - (card.left + card.width / 2)) > 1
+            ? [{ target, gap }] : []
+        })
+      }), { timeout: 5_000 }).toEqual([])
+      if (fullscreen) {
+        await page.keyboard.press('Escape')
+        await expect(page.getByRole('dialog', { name: 'Diagram viewer' })).toHaveCount(0)
+      }
+    }
+  }
+})
