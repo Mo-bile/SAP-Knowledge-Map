@@ -8,17 +8,20 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   await expect(diagram).not.toContainText('연결 관계 — 선 번호와 대응')
   await expect(diagram).toContainText('1행 추출 (LOOP / READ)')
   await expect(diagram).toContainText('1행 적재·수정 (APPEND / MODIFY)')
-  await expect(diagram).toContainText('메모리 조건(WHERE) · 결과 적재')
+  await expect(diagram).toContainText('단건 결과 적재')
+  await expect(diagram).toContainText('다건 결과 적재')
   await expect(diagram).toContainText('실행 제어 · 메모리·상태 관찰')
-  for (const pair of ['ELEM_SCR_GATE', 'ITAB_SCR_GATE', 'STEP2_SQL_LAYER', 'ITAB_LOGIC', 'WA_LOGIC']) {
+  for (const pair of ['ELEM_SCR_GATE', 'ITAB_SCR_GATE', 'ELEM_SQL_GATE', 'WA_SQL_GATE', 'ITAB_SQL_GATE', 'ITAB_LOGIC', 'WA_LOGIC']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(1)
   }
-  for (const pair of ['ELEM_SQL_GATE', 'ITAB_SQL_GATE', 'WA_SQL_GATE']) {
+  for (const pair of ['STEP2_SQL_LAYER', 'STEP2_SQL_GATE']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(0)
   }
-  const databaseLink = diagram.locator('.flowchart-link[id*="-L_STEP2_SQL_LAYER_"]')
-  await expect(databaseLink).toHaveAttribute('marker-start', /pointStart/)
-  await expect(databaseLink).toHaveAttribute('marker-end', /pointEnd/)
+  for (const pair of ['WA_SQL_GATE', 'ITAB_SQL_GATE']) {
+    const databaseLink = diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)
+    await expect(databaseLink).toHaveAttribute('marker-start', /pointStart/)
+    await expect(databaseLink).toHaveAttribute('marker-end', /pointEnd/)
+  }
   // The fallback observes the whole runtime, including memory, below STEP3.
   await expect(diagram.locator('.flowchart-link[id*="-L_STEP2_DEBUG_"]')).toHaveCount(0)
   const executionLink = diagram.locator('.flowchart-link[id*="-L_STEP3_DEBUG_LAYER_"]')
@@ -77,7 +80,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   expect(layout.observationGap).toBeLessThanOrEqual(layout.roleHeight * 1.5)
 })
 
-test('ABAP arrowheads reach the SQL and debugging cards', async ({ page }) => {
+test('ABAP arrowheads connect conditions, results and debugging to their cards', async ({ page }) => {
   await page.goto('03.ABAP%20program.html')
   const diagram = page.locator('.mermaid')
   await expect(diagram.locator('svg')).toBeVisible()
@@ -101,15 +104,26 @@ test('ABAP arrowheads reach the SQL and debugging cards', async ({ page }) => {
       const scope = fullscreen ? page.getByRole('dialog', { name: 'Diagram viewer' }) : diagram
       await expect(scope.locator('svg')).toBeVisible()
       await expect.poll(() => scope.locator('svg').evaluate(svg => {
-        return [['STEP2_SQL_LAYER', 'SQL_GATE'], ['STEP3_DEBUG_LAYER', 'DEBUG']].flatMap(([edge, target]) => {
+        const endpoints = [
+          ['ELEM_SQL_GATE', 'SQL_GATE', 'end'],
+          ['WA_SQL_GATE', 'SQL_GATE', 'end'],
+          ['ITAB_SQL_GATE', 'SQL_GATE', 'end'],
+          ['WA_SQL_GATE', 'WA', 'start'],
+          ['ITAB_SQL_GATE', 'ITAB', 'start'],
+          ['STEP3_DEBUG_LAYER', 'DEBUG', 'end']
+        ]
+        return endpoints.flatMap(([edge, target, endpoint]) => {
           const path = svg.querySelector(`.flowchart-link[id*="-L_${edge}_"]`)
           const card = svg.querySelector(`.node[id*="-flowchart-${target}-"] .label-container`).getBoundingClientRect()
           const matrix = path.getScreenCTM()
-          const end = path.getPointAtLength(path.getTotalLength()).matrixTransform(matrix)
-          const gap = (card.top - end.y) / Math.hypot(matrix.c, matrix.d)
+          const end = path.getPointAtLength(endpoint === 'start' ? 0 : path.getTotalLength()).matrixTransform(matrix)
+          const scale = Math.hypot(matrix.a, matrix.b)
+          const dx = Math.max(card.left - end.x, end.x - card.right, 0)
+          const dy = Math.max(card.top - end.y, end.y - card.bottom, 0)
+          const gap = Math.hypot(dx, dy) / scale
+          const inside = end.x > card.left + scale && end.x < card.right - scale && end.y > card.top + scale && end.y < card.bottom - scale
           // Leave only the normal arrowhead clearance, not an invisible group's padding.
-          return gap < -1 || gap > 12 || Math.abs(end.x - (card.left + card.width / 2)) > 1
-            ? [{ target, gap }] : []
+          return inside || gap > 12 ? [{ target, endpoint, gap }] : []
         })
       }), { timeout: 5_000 }).toEqual([])
       if (fullscreen) {
