@@ -10,6 +10,8 @@ test('author and contact appear at the sidebar bottom on home and map pages', as
   await expect(footer).toBeVisible()
   await expect(footer).toContainText('Mo')
   await expect(footer.getByRole('link', { name: 'mojy476@gmail.com', exact: true })).toHaveAttribute('href', 'mailto:mojy476@gmail.com')
+  // Measure geometry after the mobile drawer has finished sliding into view.
+  if (mobile) await expect(sidebar).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
   const bounds = await footer.boundingBox()
   const sidebarBounds = await sidebar.boundingBox()
   expect(bounds.x).toBeGreaterThanOrEqual(sidebarBounds.x)
