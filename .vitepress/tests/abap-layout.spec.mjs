@@ -8,18 +8,20 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   await expect(diagram).not.toContainText('연결 관계 — 선 번호와 대응')
   await expect(diagram).toContainText('1행 추출 (LOOP / READ)')
   await expect(diagram).toContainText('1행 적재·수정 (APPEND / MODIFY)')
-  for (const pair of ['ELEM_SCR_GATE', 'ITAB_SCR_GATE', 'STEP2_SQL_GATE', 'ITAB_LOGIC', 'WA_LOGIC']) {
+  await expect(diagram).toContainText('메모리 조건(WHERE) · 결과 적재')
+  await expect(diagram).toContainText('실행 제어 · 메모리·상태 관찰')
+  for (const pair of ['ELEM_SCR_GATE', 'ITAB_SCR_GATE', 'STEP2_SQL_LAYER', 'ITAB_LOGIC', 'WA_LOGIC']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(1)
   }
   for (const pair of ['ELEM_SQL_GATE', 'ITAB_SQL_GATE', 'WA_SQL_GATE']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(0)
   }
-  const databaseLink = diagram.locator('.flowchart-link[id*="-L_STEP2_SQL_GATE_"]')
+  const databaseLink = diagram.locator('.flowchart-link[id*="-L_STEP2_SQL_LAYER_"]')
   await expect(databaseLink).toHaveAttribute('marker-start', /pointStart/)
   await expect(databaseLink).toHaveAttribute('marker-end', /pointEnd/)
-  // The observation relationship belongs to the memory block, not only WA.
-  await expect(diagram.locator('.flowchart-link[id*="-L_STEP2_DEBUG_"]')).toHaveCount(1)
-  const executionLink = diagram.locator('.flowchart-link[id*="-L_DEBUG_STEP3_"]')
+  // The fallback observes the whole runtime, including memory, below STEP3.
+  await expect(diagram.locator('.flowchart-link[id*="-L_STEP2_DEBUG_"]')).toHaveCount(0)
+  const executionLink = diagram.locator('.flowchart-link[id*="-L_STEP3_DEBUG_LAYER_"]')
   await expect(executionLink).toHaveCount(1)
   await expect(executionLink).toHaveAttribute('marker-start', /pointStart/)
   await expect(executionLink).toHaveAttribute('marker-end', /pointEnd/)
@@ -30,11 +32,12 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     const roleBounds = roles.map(node => node.getBoundingClientRect())
     const observer = svg.querySelector('.node[id*="-flowchart-DEBUG-"]').getBoundingClientRect()
     const memory = svg.querySelector('.cluster[id$="-STEP2"]').getBoundingClientRect()
-    const observerCenterY = observer.top + observer.height / 2
     const roleX = id => svg.querySelector(`.node[id*="-flowchart-${id}-"]`).getBoundingClientRect().x
     const element = svg.querySelector('.node[id*="-flowchart-ELEM-"]').getBoundingClientRect()
     const like = svg.querySelector('.node[id*="-flowchart-CLONE-"]').getBoundingClientRect()
     const labels = [...svg.querySelectorAll('.edgeLabel > .label')].filter(node => node.textContent.trim()).map(node => node.getBoundingClientRect())
+    const nodeBounds = [...svg.querySelectorAll('.node')].map(node => node.getBoundingClientRect())
+    const labelNodeOverlaps = labels.filter(a => nodeBounds.some(b => Math.min(a.right,b.right) > Math.max(a.left,b.left) + 1 && Math.min(a.bottom,b.bottom) > Math.max(a.top,b.top) + 1)).length
     let overlappingLabels = 0
     for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
       const a = labels[i], b = labels[j]
@@ -49,11 +52,12 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     }).map(node => node.id)
     return {
       roleCount: roles.length,
-      likeBelowElement: like.top > element.bottom && like.left < element.right && like.right > element.left,
+      likeBelowElement: like.top > element.bottom && like.bottom <= memory.bottom,
+      labelNodeOverlaps,
       overlappingLabels,
       clippedNodes,
       roleOrder: roleX('SCR_GATE') < roleX('SQL_GATE') && roleX('SQL_GATE') < roleX('LOGIC'),
-      observerAlongsideMemory: (observer.left >= memory.right || observer.right <= memory.left) && observerCenterY >= memory.top && observerCenterY <= memory.bottom,
+      observerBelowRuntime: observer.top >= bounds.bottom,
       bottomGap: bounds.bottom - Math.max(...roleBounds.map(rect => rect.bottom)),
       observationGap: observer.top - bounds.bottom,
       roleHeight: Math.max(...roleBounds.map(rect => rect.height))
@@ -62,11 +66,13 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   expect(layout.roleCount).toBe(3)
   expect(layout.likeBelowElement).toBe(true)
   expect(layout.overlappingLabels).toBe(0)
+  expect(layout.labelNodeOverlaps).toBe(0)
   expect(layout.clippedNodes).toEqual([])
   expect(layout.roleOrder).toBe(true)
-  expect(layout.observerAlongsideMemory).toBe(true)
+  expect(layout.observerBelowRuntime).toBe(true)
   // Leave normal cluster padding, but catch the several empty node rows caused
   // by routing the observation edge from the whole subgraph.
   expect(layout.bottomGap).toBeLessThanOrEqual(layout.roleHeight)
-  expect(layout.observationGap).toBeLessThanOrEqual(layout.roleHeight)
+  // Allow room for the observation caption, but not several empty node rows.
+  expect(layout.observationGap).toBeLessThanOrEqual(layout.roleHeight * 1.5)
 })
