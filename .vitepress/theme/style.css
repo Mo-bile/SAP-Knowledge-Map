@@ -38,12 +38,29 @@
   min-height: calc(100dvh - 56px);
 }
 
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.sidebar-changelog {
+  display: block;
+  padding: 12px 0;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.sidebar-changelog:hover,
+.sidebar-changelog[aria-current='page'] {
+  color: var(--vp-c-brand-1);
+}
+
 .site-owner {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  margin-top: auto;
   padding-top: 16px;
   border-top: 1px solid var(--vp-c-divider);
   color: var(--vp-c-text-2);

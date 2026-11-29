@@ -1,11 +1,15 @@
 import { test, expect } from '@playwright/test'
 
-test('author and contact appear at the sidebar bottom on home and map pages', async ({ page }, testInfo) => {
+test('changelog sits directly above author and contact at the sidebar bottom', async ({ page }, testInfo) => {
   await page.goto('./')
   const mobile = testInfo.project.name === 'mobile'
   if (mobile) await page.getByRole('button', { name: '문서 목록', exact: true }).click()
   const sidebar = page.locator('.VPSidebar')
   const footer = sidebar.locator('footer.site-owner')
+  const changelog = sidebar.getByRole('link', { name: '업데이트 이력', exact: true })
+  await expect(changelog).toHaveCount(1)
+  await expect(changelog).toBeVisible()
+  await expect(changelog).toHaveAttribute('href', '/SAP-Knowledge-Map/changelog.html')
   expect(await footer.count()).toBe(1)
   await expect(footer).toBeVisible()
   await expect(footer).toContainText('Mo')
@@ -14,6 +18,9 @@ test('author and contact appear at the sidebar bottom on home and map pages', as
   if (mobile) await expect(sidebar).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
   const bounds = await footer.boundingBox()
   const sidebarBounds = await sidebar.boundingBox()
+  const changelogBounds = await changelog.boundingBox()
+  expect(changelogBounds.y + changelogBounds.height).toBeLessThanOrEqual(bounds.y)
+  expect(bounds.y - changelogBounds.y - changelogBounds.height).toBeLessThanOrEqual(16)
   expect(bounds.x).toBeGreaterThanOrEqual(sidebarBounds.x)
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(sidebarBounds.x + sidebarBounds.width)
   expect(sidebarBounds.y + sidebarBounds.height - bounds.y - bounds.height).toBeLessThanOrEqual(40)
@@ -22,4 +29,10 @@ test('author and contact appear at the sidebar bottom on home and map pages', as
   if (mobile) await page.getByRole('button', { name: '문서 목록', exact: true }).click()
   await expect(footer).toBeVisible()
   await expect(footer.getByRole('link', { name: 'mojy476@gmail.com', exact: true })).toBeVisible()
+  await changelog.click()
+  await expect(page).toHaveURL(/changelog\.html$/)
+  await expect(page.locator('main h1')).toHaveText('업데이트 이력')
+  if (mobile) await page.getByRole('button', { name: '문서 목록', exact: true }).click()
+  await expect(changelog).toHaveAttribute('aria-current', 'page')
+  await expect(footer).toBeVisible()
 })
