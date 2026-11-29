@@ -14,6 +14,8 @@ const config = withMermaid(defineConfig({
   }]],
   // GitHub Pages serves real .html files without a rewrite server.
   cleanUrls: false,
+  // VitePress 1.x prefetch expects HTML anchors' pathname, absent on SVG links.
+  router: { prefetchLinks: false },
   srcExclude: ['node_modules/**', 'test-results/**', 'playwright-report/**', '**/AGENTS.md', 'readme.md', 'README.md', 'GUIDELINES.md'],
   // Preserve previously shared URLs while organizing the Markdown sources.
   rewrites: {
@@ -38,7 +40,8 @@ const config = withMermaid(defineConfig({
     }
   },
   mermaid: {
-    securityLevel: 'strict',
+    // Enable the authored Mermaid `click` links between knowledge maps.
+    securityLevel: 'loose',
     startOnLoad: false,
     theme: 'neutral',
     look: 'classic',
