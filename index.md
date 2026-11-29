@@ -31,3 +31,7 @@ SAP 개념의 위치와 역할, 서로 연결되는 흐름을 살펴보는 지�
 
 - [퀴즈](./mentoring/first-week/problem.md) — 지도에서 익힌 개념을 코드와 상황에 적용해 봅니다.
 - [정답 및 해설](./mentoring/first-week/solution.md) — 퀴즈의 정답과 해설을 확인합니다.
+
+### 멘토링 2주차
+
+- [디버깅 실습 & 개념 퀴즈](./mentoring/second-week/problem.md) — 디버거로 변수와 테이블 값을 확인하고, 메모리 가공과 조회 조건을 점검합니다.
