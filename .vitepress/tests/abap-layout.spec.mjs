@@ -4,9 +4,15 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   await page.goto('03.ABAP%20program.html')
   const diagram = page.locator('.mermaid')
   await expect(diagram.locator('svg')).toBeVisible()
-  for (const pair of ['ELEM_SCR_GATE', 'ELEM_SQL_GATE', 'ITAB_SCR_GATE', 'ITAB_SQL_GATE', 'ITAB_LOGIC', 'WA_SQL_GATE', 'WA_LOGIC']) {
+  for (const pair of ['ELEM_SCR_GATE', 'ITAB_SCR_GATE', 'STEP2_SQL_GATE', 'ITAB_LOGIC', 'WA_LOGIC']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(1)
   }
+  for (const pair of ['ELEM_SQL_GATE', 'ITAB_SQL_GATE', 'WA_SQL_GATE']) {
+    await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(0)
+  }
+  const databaseLink = diagram.locator('.flowchart-link[id*="-L_STEP2_SQL_GATE_"]')
+  await expect(databaseLink).toHaveAttribute('marker-start', /pointStart/)
+  await expect(databaseLink).toHaveAttribute('marker-end', /pointEnd/)
   // The observation relationship belongs to the memory block, not only WA.
   await expect(diagram.locator('.flowchart-link[id*="-L_STEP2_DEBUG_"]')).toHaveCount(1)
   const executionLink = diagram.locator('.flowchart-link[id*="-L_DEBUG_STEP3_"]')
