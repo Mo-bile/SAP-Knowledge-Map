@@ -5,12 +5,18 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   const diagram = page.locator('.mermaid')
   await expect(diagram.locator('svg')).toBeVisible()
   await expect(diagram.locator('.node circle')).toHaveCount(0)
+  await expect(diagram.locator('.node[id*="-flowchart-CLONE-"]')).toHaveCount(0)
+  await expect(diagram.locator('.flowchart-link[id*="-L_ELEM_CLONE_"]')).toHaveCount(0)
+  const declaration = diagram.locator('.node[id*="-flowchart-DECL-"]')
+  await expect(declaration).toContainText('TYPE (설계도 참조)')
+  await expect(declaration).toContainText('LIKE (기존 메모리 객체 참조)')
   await expect(diagram).not.toContainText('연결 관계 — 선 번호와 대응')
   await expect(diagram).toContainText('1행 추출 (LOOP / READ)')
   await expect(diagram).toContainText('1행 적재·수정 (APPEND / MODIFY)')
   await expect(diagram).toContainText('단건 결과 적재')
   await expect(diagram).toContainText('다건 결과 적재')
-  await expect(diagram).toContainText('실행 제어 · 메모리·상태 관찰')
+  await expect(diagram).toContainText('메모리 · 상태 관찰')
+  await expect(diagram).toContainText('실행 제어 · 위치 확인')
   for (const pair of ['ELEM_SCR_GATE', 'ITAB_SCR_GATE', 'ELEM_SQL_GATE', 'WA_SQL_GATE', 'ITAB_SQL_GATE', 'ITAB_LOGIC', 'WA_LOGIC']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(1)
   }
@@ -22,8 +28,10 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     await expect(databaseLink).toHaveAttribute('marker-start', /pointStart/)
     await expect(databaseLink).toHaveAttribute('marker-end', /pointEnd/)
   }
-  // The fallback observes the whole runtime, including memory, below STEP3.
-  await expect(diagram.locator('.flowchart-link[id*="-L_STEP2_DEBUG_"]')).toHaveCount(0)
+  // Memory observation belongs to the whole block, not only WA.
+  const memoryObservation = diagram.locator('.flowchart-link[id*="-L_STEP2_DEBUG_LAYER_"]')
+  await expect(memoryObservation).toHaveCount(1)
+  await expect(memoryObservation).toHaveAttribute('marker-end', /pointEnd/)
   const executionLink = diagram.locator('.flowchart-link[id*="-L_STEP3_DEBUG_LAYER_"]')
   await expect(executionLink).toHaveCount(1)
   await expect(executionLink).toHaveAttribute('marker-start', /pointStart/)
@@ -36,8 +44,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     const observer = svg.querySelector('.node[id*="-flowchart-DEBUG-"]').getBoundingClientRect()
     const memory = svg.querySelector('.cluster[id$="-STEP2"]').getBoundingClientRect()
     const roleX = id => svg.querySelector(`.node[id*="-flowchart-${id}-"]`).getBoundingClientRect().x
-    const element = svg.querySelector('.node[id*="-flowchart-ELEM-"]').getBoundingClientRect()
-    const like = svg.querySelector('.node[id*="-flowchart-CLONE-"]').getBoundingClientRect()
+    const memoryObjects = ['ELEM', 'ITAB', 'WA'].map(id => svg.querySelector(`.node[id*="-flowchart-${id}-"]`).getBoundingClientRect())
     const labels = [...svg.querySelectorAll('.edgeLabel > .label')].filter(node => node.textContent.trim()).map(node => node.getBoundingClientRect())
     const nodeBounds = [...svg.querySelectorAll('.node')].map(node => node.getBoundingClientRect())
     const labelNodeOverlaps = labels.filter(a => nodeBounds.some(b => Math.min(a.right,b.right) > Math.max(a.left,b.left) + 1 && Math.min(a.bottom,b.bottom) > Math.max(a.top,b.top) + 1)).length
@@ -55,7 +62,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     }).map(node => node.id)
     return {
       roleCount: roles.length,
-      likeBelowElement: like.top > element.bottom && like.bottom <= memory.bottom,
+      memoryObjectsContained: memoryObjects.every(box => box.left >= memory.left - 1 && box.right <= memory.right + 1 && box.top >= memory.top - 1 && box.bottom <= memory.bottom + 1),
       labelNodeOverlaps,
       overlappingLabels,
       clippedNodes,
@@ -67,7 +74,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     }
   })
   expect(layout.roleCount).toBe(3)
-  expect(layout.likeBelowElement).toBe(true)
+  expect(layout.memoryObjectsContained).toBe(true)
   expect(layout.overlappingLabels).toBe(0)
   expect(layout.labelNodeOverlaps).toBe(0)
   expect(layout.clippedNodes).toEqual([])
@@ -110,6 +117,7 @@ test('ABAP arrowheads connect conditions, results and debugging to their cards',
           ['ITAB_SQL_GATE', 'SQL_GATE', 'end'],
           ['WA_SQL_GATE', 'WA', 'start'],
           ['ITAB_SQL_GATE', 'ITAB', 'start'],
+          ['STEP2_DEBUG_LAYER', 'DEBUG', 'end'],
           ['STEP3_DEBUG_LAYER', 'DEBUG', 'end']
         ]
         return endpoints.flatMap(([edge, target, endpoint]) => {
