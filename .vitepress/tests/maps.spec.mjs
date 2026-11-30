@@ -90,6 +90,30 @@ test('wheel zoom, pointer drag, reset and responsive fit', async ({ page }, test
   await expect(viewer).toHaveCount(0)
 })
 
+test('clicking elsewhere in a zoomed viewer clears selected map text', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Desktop text selection')
+  await page.goto('01.comprehensive%20map.html')
+  await page.getByRole('button', { name: 'Open diagram in fullscreen viewer' }).click()
+  const viewer = page.getByRole('dialog', { name: 'Diagram viewer' })
+  await viewer.getByRole('button', { name: 'Zoom in', exact: true }).click()
+  await expect(viewer.getByLabel('Zoom level')).toHaveText('125%')
+
+  // Establish a native selection independently of label geometry and zoom.
+  const label = viewer.locator('svg a .nodeLabel').first()
+  await label.evaluate(node => {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    const selection = window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+  })
+  expect(await page.evaluate(() => window.getSelection().toString())).not.toBe('')
+  await page.mouse.click(20, 20)
+  await expect.poll(() => page.evaluate(() => window.getSelection().toString())).toBe('')
+  await expect(viewer).toBeVisible()
+  await expect(viewer.getByLabel('Zoom level')).toHaveText('125%')
+})
+
 test('touch drag, pinch zoom and landscape fit', async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'Chromium mobile touch emulation')
   await page.goto('03.ABAP%20program.html')

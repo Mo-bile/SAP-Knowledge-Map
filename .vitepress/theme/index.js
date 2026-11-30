@@ -7,6 +7,17 @@ import './style.css'
 export default {
   extends: DefaultTheme,
   setup() {
+    const clearViewerSelection = event => {
+      if (event.button !== 0 || !(event.target instanceof Element)) return
+      const viewer = event.target.closest('.mermaid-view-overlay')
+      const selection = window.getSelection()
+      if (!viewer || !selection || selection.isCollapsed) return
+      // Panning prevents the browser's default selection reset on pointerdown.
+      // Clear only viewer text, before the pan handler or native link selection.
+      if (viewer.contains(selection.anchorNode) || viewer.contains(selection.focusNode)) {
+        selection.removeAllRanges()
+      }
+    }
     // Keep SVG links native: the viewer must not turn them into drag/open actions.
     // VitePress handles navigation in its earlier window capture listener.
     const preserveMapLink = event => {
@@ -16,8 +27,14 @@ export default {
       }
     }
     const events = ['pointerdown', 'click', 'keydown']
-    onMounted(() => events.forEach(type => document.addEventListener(type, preserveMapLink, true)))
-    onUnmounted(() => events.forEach(type => document.removeEventListener(type, preserveMapLink, true)))
+    onMounted(() => {
+      document.addEventListener('pointerdown', clearViewerSelection, true)
+      events.forEach(type => document.addEventListener(type, preserveMapLink, true))
+    })
+    onUnmounted(() => {
+      document.removeEventListener('pointerdown', clearViewerSelection, true)
+      events.forEach(type => document.removeEventListener(type, preserveMapLink, true))
+    })
   },
   Layout() {
     const { frontmatter, page } = useData()
