@@ -158,6 +158,28 @@
   max-height: 70dvh;
 }
 
+/* SVG labels have their own cursor rules; keep the viewer action visible. */
+:is(.mermaid, .mermaid-view-content) svg,
+:is(.mermaid, .mermaid-view-content) svg * {
+  cursor: inherit !important;
+}
+
+:is(.mermaid, .mermaid-view-content) svg a,
+:is(.mermaid, .mermaid-view-content) svg a * {
+  cursor: pointer !important;
+}
+
+/* HTML labels live inside SVG foreignObjects, so decorate the text itself. */
+:is(.mermaid, .mermaid-view-content) svg a :is(.nodeLabel p, text) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mermaid-view-content.mermaid-view-content--dragging svg,
+.mermaid-view-content.mermaid-view-content--dragging svg * {
+  cursor: grabbing !important;
+}
+
 /* Keep the controls outside the diagram's fitted area, including on touch devices. */
 dialog.mermaid-view-overlay {
   height: 100dvh;

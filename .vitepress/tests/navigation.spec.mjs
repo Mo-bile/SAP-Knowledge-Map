@@ -7,6 +7,33 @@ const maps = [
   ['04.Open%20SQL.html', [['REQ', '03.ABAP%20program.html'], ['DB', '02.DDIC.html'], ['MEM', '03.ABAP%20program.html']]]
 ]
 
+test('map links stay underlined and cursors distinguish zoom, pan and navigation', async ({ page }, testInfo) => {
+  await page.goto('02.DDIC.html')
+  const diagram = page.locator('.mermaid')
+  await expect(diagram.locator('svg')).toBeVisible()
+  for (const fullscreen of [false, true]) {
+    if (fullscreen) {
+      await diagram.focus()
+      await page.keyboard.press('Enter')
+    }
+    const scope = fullscreen ? page.getByRole('dialog', { name: 'Diagram viewer' }) : diagram
+    const linkLabel = scope.locator('svg a .nodeLabel p').first()
+    await expect(linkLabel).toHaveCSS('text-decoration-line', 'underline')
+    await expect(linkLabel).toHaveCSS('cursor', 'pointer')
+    const plainLabel = scope.locator('svg .nodeLabel p')
+    const plainIndex = await plainLabel.evaluateAll(nodes => nodes.findIndex(node => !node.closest('a')))
+    await expect(plainLabel.nth(plainIndex)).toHaveCSS('cursor', fullscreen ? 'grab' : 'zoom-in')
+    if (fullscreen && testInfo.project.name === 'desktop') {
+      await scope.getByRole('button', { name: 'Zoom in', exact: true }).click()
+      await page.mouse.move(20, 20)
+      await page.mouse.down()
+      await expect(linkLabel).toHaveCSS('cursor', 'grabbing')
+      await page.mouse.up()
+      await expect(linkLabel).toHaveCSS('cursor', 'pointer')
+    }
+  }
+})
+
 for (const [source, links] of maps) {
   test(`${source}: node links navigate inline and in fullscreen`, async ({ page }, testInfo) => {
     const errors = []
