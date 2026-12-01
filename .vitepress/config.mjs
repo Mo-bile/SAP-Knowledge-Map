@@ -1,12 +1,24 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-mermaid-viewer'
 import { maps } from './maps.mjs'
+import { snapshots } from './map-history.mjs'
+
+const base = '/SAP-Knowledge-Map/'
+const mapFilename = map => map.file.replace(/^maps\//, '')
+const mapUrl = (map, folder = '') => `/${folder}${mapFilename(map).replace(/\.md$/, '.html')}`
+const mapContent = (srcDir, file) => readFileSync(resolve(srcDir, file), 'utf8').replace(/\r\n/g, '\n')
+const mapItems = maps.map((map, index) => ({
+  text: `${String(index + 1).padStart(2, '0')}. ${map.title}`,
+  link: mapUrl(map)
+}))
 
 const config = withMermaid(defineConfig({
   lang: 'ko-KR',
   title: 'SAP Knowledge Map',
   description: 'SAP 개념의 위치, 역할, 연결 관계와 작동 흐름을 탐색하는 지식 지도',
-  base: '/SAP-Knowledge-Map/',
+  base,
   head: [['link', {
     rel: 'icon',
     type: 'image/svg+xml',
@@ -37,6 +49,24 @@ const config = withMermaid(defineConfig({
           }
         }
       })
+      // Preserve the archived Markdown and update navigation only in the web diagram.
+      md.core.ruler.push('current-map-diagram-links', state => {
+        const snapshot = snapshots.find(version => state.env.relativePath?.startsWith(version.folder))
+        if (!snapshot) return
+        const targets = new Map(snapshot.maps.map(map => [
+          `.${encodeURI(mapUrl(map))}`,
+          maps.find(current => current.id === map.id)
+        ]))
+        for (const token of state.tokens) {
+          if (token.type !== 'fence' || token.info.trim() !== 'mermaid') continue
+          token.content = token.content.replace(/^([ \t]*click[ \t]+\S+[ \t]+)"(\.\/[^"\n]+)"([^\n]*)$/gm,
+            (line, prefix, href, suffix) => {
+              if (!targets.has(href)) return line
+              const current = targets.get(href)
+              return current ? `${prefix}"${base.slice(0, -1)}${encodeURI(mapUrl(current))}"${suffix}` : ''
+            })
+        }
+      })
     }
   },
   mermaid: {
@@ -55,7 +85,7 @@ const config = withMermaid(defineConfig({
     download: false,
     downloadPng: false
   },
-  transformPageData(pageData) {
+  transformPageData(pageData, { siteConfig }) {
     const learningTitle = {
       'mentoring/first-week/problem.md': '멘토링 1주차 퀴즈',
       'mentoring/first-week/solution.md': '정답 및 해설',
@@ -63,8 +93,13 @@ const config = withMermaid(defineConfig({
       'mentoring/second-week/solution.md': '2주차 디버깅 해설 & 퀴즈 정답'
     }[pageData.filePath]
     if (learningTitle) pageData.title = learningTitle
-    const map = maps.find(map => map.file === pageData.filePath)
+    const snapshot = snapshots.find(version => pageData.filePath.startsWith(version.folder))
+    const map = snapshot
+      ? snapshot.maps.find(map => `${snapshot.folder}${map.file}` === pageData.filePath)
+      : maps.find(map => map.file === pageData.filePath)
     if (map) {
+      const currentMap = snapshot ? maps.find(entry => entry.id === map.id) : map
+      const currentContent = currentMap ? mapContent(siteConfig.srcDir, currentMap.file) : null
       pageData.title = map.title
       pageData.description = map.description
       pageData.frontmatter.mapTitle = map.title
@@ -72,12 +107,27 @@ const config = withMermaid(defineConfig({
       pageData.frontmatter.outline = false
       pageData.frontmatter.aside = false
       pageData.frontmatter.pageClass = 'knowledge-map'
+      pageData.frontmatter.mapHasNodeLinks = snapshot?.hasNodeLinks !== false
+      pageData.frontmatter.mapVersions = snapshots
+        .filter(version => version !== snapshot)
+        .flatMap(version => {
+          const archivedMap = version.maps.find(entry => entry.id === map.id)
+          if (!archivedMap) return []
+          if (mapContent(siteConfig.srcDir, `${version.folder}${archivedMap.file}`) === currentContent) return []
+          return [{ label: version.label, href: mapUrl(archivedMap, version.folder) }]
+        })
+      if (snapshot) {
+        pageData.frontmatter.mapVersion = snapshot.label
+        if (currentMap) pageData.frontmatter.currentMapUrl = mapUrl(currentMap)
+        pageData.frontmatter.prev = false
+        pageData.frontmatter.next = false
+      }
     }
   },
   themeConfig: {
     nav: [{ text: '홈', link: '/' }],
     sidebar: [
-      { text: 'Knowledge Maps', items: maps.map((map, index) => ({ text: `${String(index + 1).padStart(2, '0')}. ${map.title}`, link: `/${map.file.replace(/^maps\//, '').replace(/\.md$/, '')}` })) },
+      { text: 'Knowledge Maps', items: mapItems },
       { text: '학습 자료', items: [
         { text: '멘토링 1주차', collapsed: false, items: [
           { text: '퀴즈', link: '/fisrt week/problem' },

@@ -12,6 +12,7 @@ SAP의 개별 문법이나 기능을 파편적으로 암기하지 않고, 전체
 | **[04.Open SQL.md](./maps/04.Open%20SQL.md)** | **DB 접근 계층 (Open SQL).** ABAP 프로그램의 데이터 요청이 `Database Interface`와 `Table Buffer`를 거쳐 DB와 협력하고 프로그램 메모리(WA/ITAB)로 적재되는 파이프라인을 정리한 문서입니다. |
 | **[mentoring/first-week/problem.md](./mentoring/first-week/problem.md)** | **개념 검증 및 실습 문제.** 맵으로 정리한 계층·참조·메모리 동작을 실제 코드와 시나리오에 적용해 보며, '안다는 착각'과 오개념을 점검하기 위한 문서입니다. |
 | **[changelog.md](./changelog.md)** | **대외용 업데이트 이력.** 학습 콘텐츠와 사이트 기능의 주요 추가·변경·제거 사항을 날짜별로 안내합니다. |
+| **[history/index.md](./history/index.md)** | **MAP 히스토리.** 주요 변경 시점의 지도 묶음과 핵심 변경사항입니다. |
 | **[GUIDELINES.md](./GUIDELINES.md)** | **지식 맵 작성·확장 원칙 (SSOT).** 새로운 개념을 지도에 추가하거나 리팩터링할 때 계층과 관계가 꼬이지 않도록 유지하는 설계 기준 문서입니다. |
 
 ## 활용 방식
@@ -65,10 +66,10 @@ npm run docs:preview
 
 ## 문서 추가 및 구조
 
-`maps/`와 `mentoring/`의 주차별 Markdown 파일이 단일 원본입니다. 웹용 학습 문서 복사본을 만들지 않습니다. 웹 홈은 맵별 소개를 담은 `index.md`이며, README와 GUIDELINES는 웹 빌드에서 제외됩니다. 소스 디렉터리를 정리해도 기존 공유 링크가 깨지지 않도록 VitePress `rewrites`로 공개 URL은 유지합니다. 맵은 기존 루트 URL, 1주차 자료는 기존 `fisrt%20week/` URL로 열립니다. 2주차 자료는 `mentoring/second-week/` 경로로 열립니다. 로컬·GitHub Markdown 링크는 실제 새 소스 경로를 사용합니다.
+`maps/`는 현재 MAP 원본이며 `mentoring/`에는 주차별 학습 자료 원본을 둡니다. 웹 홈은 맵별 소개를 담은 `index.md`이며, README와 GUIDELINES는 웹 빌드에서 제외됩니다. 소스 디렉터리를 정리해도 기존 공유 링크가 깨지지 않도록 VitePress `rewrites`로 공개 URL은 유지합니다. 맵은 기존 루트 URL, 1주차 자료는 기존 `fisrt%20week/` URL로 열립니다. 2주차 자료는 `mentoring/second-week/` 경로로 열립니다. 로컬·GitHub Markdown 링크는 실제 새 소스 경로를 사용합니다.
 
 1. 맵은 `maps/`, 멘토링 자료는 `mentoring/`의 주차별 폴더에 `.md` 문서를 추가합니다. Mermaid는 기존처럼 `mermaid` 코드 블록으로 작성합니다. 작성 원칙은 [GUIDELINES.md](./GUIDELINES.md)를 따릅니다.
-2. 지도를 사이드바에 추가하려면 `.vitepress/maps.mjs`에 `file`, `title`, `description`을 추가합니다. 파일명과 경로는 실제 Markdown과 일치시킵니다. 배열 순서대로 사이드바에 `01.`, `02.` 형식의 번호가 자동으로 붙습니다. 일반 문서는 `.vitepress/config.mjs`의 사이드바에 추가합니다.
+2. 지도를 사이드바에 추가하려면 `.vitepress/maps.mjs`에 `id`, `file`, `title`, `description`을 추가합니다. 각 지도에 고유한 `id`를 지정하고 파일명과 경로는 실제 Markdown과 일치시킵니다. 배열 순서대로 사이드바에 `01.`, `02.` 형식의 번호가 자동으로 붙습니다. 일반 문서는 `.vitepress/config.mjs`의 사이드바에 추가합니다.
 3. `npm run docs:build`로 링크와 빌드를 확인하고 로컬 미리보기에서 다이어그램을 확인합니다.
 4. 주요 학습 콘텐츠나 사이트 기능을 변경했다면 `changelog.md`도 함께 갱신합니다. 기록 범위와 문장 형식은 [GUIDELINES.md](./GUIDELINES.md)의 대외용 업데이트 이력 기준을 따릅니다.
 
@@ -80,13 +81,18 @@ npm run docs:preview
 | `.vitepress/config.mjs`, `maps.mjs` | 사이트 및 탐색 설정 |
 | `index.md` | 맵별 소개와 퀴즈·해설로 연결하는 웹 홈 |
 | `changelog.md` | 날짜별 주요 콘텐츠·기능 업데이트 이력 |
+| `history/YYYY-MM-DD/*.md` | 해당 날짜에 고정한 MAP 원본 |
 | `.vitepress/theme/` | 넓은 문서 화면 및 뷰어 스타일 |
 | `.vitepress/tests/`, `playwright.config.mjs` | 원본 지도 렌더링 및 조작 회귀 테스트 |
 | `.github/workflows/pages.yml` | GitHub Pages 자동 빌드·배포 |
 
-웹에는 홈, 맵 4개, 멘토링 1·2주차 자료, 업데이트 이력을 제공합니다. 사이드바의 `학습 자료` 아래에 주차별 메뉴를 두고, 사이드바 하단의 이름·이메일 표시 바로 위에 `업데이트 이력` 링크를 둡니다. 1주차는 퀴즈와 정답·해설을 모두 표시하고, 2주차는 디버깅 실습·개념 퀴즈만 표시합니다.
+웹에는 홈, 맵 4개, 멘토링 1·2주차 자료와 업데이트 이력을 제공합니다. 각 지도의 **과거 MAP 보기**에서 해당 지도의 보관본을 열 수 있습니다. 사이드바의 `학습 자료` 아래에 주차별 메뉴를 두고, 사이드바 하단의 이름·이메일 표시 바로 위에 `업데이트 이력` 링크를 둡니다. 1주차는 퀴즈와 정답·해설을 모두 표시하고, 2주차는 디버깅 실습·개념 퀴즈만 표시합니다.
+
+현재 지도와 내용이 같은 보관본은 **과거 MAP 보기**에서 숨깁니다. 현재 지도의 내용이 바뀌면 해당 보관본이 목록에 표시됩니다. 과거판을 열어도 사이드바와 지도 속 이동 링크는 현재 페이지로 연결됩니다.
 
 2주차 정답·해설은 `mentoring/second-week/solution.html` 직접 URL로 접근할 수 있습니다. 공개 요청 전까지 홈·사이드바·문서 하단에 해당 링크를 추가하지 않습니다. 나중에 메뉴 공개 요청을 받으면 `.vitepress/config.mjs`의 2주차 항목과 홈에 해설 링크를 추가하고, 관련 탐색 테스트를 갱신합니다.
+
+멘토링 전이나 지도의 역할·연결·흐름에 큰 변화가 생겼을 때 MAP 묶음을 `history/YYYY-MM-DD/`에 보관할 수 있습니다. 파일명과 내용을 당시 원본 그대로 두고, [MAP 히스토리](./history/index.md)에 **날짜 · 핵심 변경사항**, 변경 요약, 지도 링크를 추가합니다. `.vitepress/map-history.mjs`에도 같은 날짜와 제목, 당시 지도 목록을 등록합니다. 같은 지도는 이름이나 파일명이 바뀌어도 같은 `id`를 사용하면 **과거 MAP 보기**로 연결됩니다.
 
 README와 GUIDELINES는 `.vitepress/config.mjs`의 `srcExclude`로 제외하여 직접 URL로도 제공하지 않습니다. 이 설정은 GitHub Pages에 대한 제외이며, 공개 GitHub 저장소의 원문 접근 권한을 변경하지는 않습니다. 추가 Markdown은 사이드바 등록 여부와 관계없이 빌드될 수 있으므로 웹에 공개하지 않을 문서는 `srcExclude`에 추가합니다. Obsidian에서 웹 설정 폴더가 불필요하면 `.vitepress`와 `node_modules`를 제외 목록에 추가할 수 있습니다.
 

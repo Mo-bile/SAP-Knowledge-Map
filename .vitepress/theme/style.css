@@ -27,6 +27,49 @@
   font-size: 13px;
 }
 
+.map-version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.map-version-label {
+  font-weight: 600;
+}
+
+.map-version a,
+.map-version summary {
+  color: var(--vp-c-brand-1);
+}
+
+.map-version a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.map-version details {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.map-version details[open] {
+  flex-basis: 100%;
+}
+
+.map-version summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.map-version ul {
+  display: grid;
+  gap: 6px;
+  padding: 6px 0 0 18px;
+}
+
 .Layout .VPSidebar {
   padding-bottom: max(24px, env(safe-area-inset-bottom));
 }

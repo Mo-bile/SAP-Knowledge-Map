@@ -4,6 +4,8 @@ import { useData, withBase } from 'vitepress'
 import 'vitepress-mermaid-viewer/style.css'
 import './style.css'
 
+const mapLink = path => withBase(encodeURI(path))
+
 export default {
   extends: DefaultTheme,
   setup() {
@@ -42,7 +44,21 @@ export default {
       'doc-before': () => frontmatter.value.mapTitle && h('header', { class: 'map-heading' }, [
         h('h1', frontmatter.value.mapTitle),
         h('p', frontmatter.value.mapDescription),
-        h('p', { class: 'map-help' }, '연결된 노드를 누르면 해당 지도로 이동합니다. 지도 여백을 누르면 전체 화면으로 열립니다. 휠·핀치로 확대하고 드래그로 이동하세요.')
+        h('div', { class: 'map-version' }, [
+          frontmatter.value.mapVersion && h('span', { class: 'map-version-label' }, frontmatter.value.mapVersion),
+          frontmatter.value.currentMapUrl && h('a', {
+            href: mapLink(frontmatter.value.currentMapUrl)
+          }, '현재 MAP 보기'),
+          frontmatter.value.mapVersions.length > 0 && h('details', { key: page.value.relativePath }, [
+            h('summary', '과거 MAP 보기'),
+            h('ul', frontmatter.value.mapVersions.map(({ label, href }) =>
+              h('li', { key: href }, [h('a', { href: mapLink(href) }, label)])))
+          ])
+        ]),
+        h('p', { class: 'map-help' }, [
+          frontmatter.value.mapHasNodeLinks && '연결된 노드를 누르면 해당 지도의 현재판으로 이동합니다. ',
+          '지도 여백을 누르면 전체 화면으로 열립니다. 휠·핀치로 확대하고 드래그로 이동하세요.'
+        ])
       ]),
       'sidebar-nav-after': () => h('div', { class: 'sidebar-bottom' }, [
         h('a', {
