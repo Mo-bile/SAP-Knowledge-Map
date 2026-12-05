@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-mermaid-viewer'
@@ -29,10 +29,23 @@ const config = withMermaid(defineConfig({
   // VitePress 1.x prefetch expects HTML anchors' pathname, absent on SVG links.
   router: { prefetchLinks: false },
   srcExclude: ['node_modules/**', 'test-results/**', 'playwright-report/**', '**/AGENTS.md', 'readme.md', 'README.md', 'GUIDELINES.md'],
-  // Preserve previously shared URLs while organizing the Markdown sources.
+  // Preserve the maps' shared URLs; mentoring pages use their source paths.
   rewrites: {
-    'maps/:page': ':page',
-    'mentoring/first-week/:page': 'fisrt week/:page'
+    'maps/:page': ':page'
+  },
+  buildEnd(siteConfig) {
+    // GitHub Pages needs actual files to redirect the old misspelled URLs.
+    const legacyDir = resolve(siteConfig.outDir, 'fisrt week')
+    mkdirSync(legacyDir, { recursive: true })
+    for (const page of ['problem', 'solution']) {
+      const target = `${base}mentoring/first-week/${page}.html`
+      writeFileSync(resolve(legacyDir, `${page}.html`), `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>멘토링 1주차</title>
+<link rel="canonical" href="${target}">
+<script>location.replace(${JSON.stringify(target)} + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0;url=${target}">
+</head><body><a href="${target}">멘토링 1주차 자료로 이동</a></body></html>`)
+    }
   },
   markdown: {
     languages: ['abap'],
@@ -43,9 +56,7 @@ const config = withMermaid(defineConfig({
           for (const token of block.children || []) {
             if (token.type !== 'link_open') continue
             const href = token.attrGet('href')
-            if (href) token.attrSet('href', href
-              .replace(/^\.\/maps\//, './')
-              .replace(/^\.\/mentoring\/first-week\//, './fisrt%20week/'))
+            if (href) token.attrSet('href', href.replace(/^\.\/maps\//, './'))
           }
         }
       })
@@ -130,12 +141,12 @@ const config = withMermaid(defineConfig({
       { text: 'Knowledge Maps', items: mapItems },
       { text: '학습 자료', items: [
         { text: '멘토링 1주차', collapsed: false, items: [
-          { text: '퀴즈', link: '/fisrt week/problem' },
-          { text: '정답 및 해설', link: '/fisrt week/solution' }
+          { text: '퀴즈', link: '/mentoring/first-week/problem' },
+          { text: '정답 및 해설', link: '/mentoring/first-week/solution' }
         ] },
         { text: '멘토링 2주차', collapsed: false, items: [
-          { text: '디버깅 실습 & 개념 퀴즈', link: '/mentoring/second-week/problem' }
-          // Keep the solution accessible by direct URL only until requested.
+          { text: '디버깅 실습 & 개념 퀴즈', link: '/mentoring/second-week/problem' },
+          { text: '디버깅 해설 & 퀴즈 정답', link: '/mentoring/second-week/solution' }
         ] }
       ] }
     ],
