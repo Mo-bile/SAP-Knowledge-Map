@@ -71,7 +71,7 @@ npm run docs:preview
 1. 맵은 `maps/`, 멘토링 자료는 `mentoring/`의 주차별 폴더에 `.md` 문서를 추가합니다. Mermaid는 기존처럼 `mermaid` 코드 블록으로 작성합니다. 작성 원칙은 [GUIDELINES.md](./GUIDELINES.md)를 따릅니다.
 2. 지도를 사이드바에 추가하려면 `.vitepress/maps.mjs`에 `id`, `file`, `title`, `description`을 추가합니다. 각 지도에 고유한 `id`를 지정하고 파일명과 경로는 실제 Markdown과 일치시킵니다. 배열 순서대로 사이드바에 `01.`, `02.` 형식의 번호가 자동으로 붙습니다. 일반 문서는 `.vitepress/config.mjs`의 사이드바에 추가합니다.
 3. `npm run docs:build`로 링크와 빌드를 확인하고 로컬 미리보기에서 다이어그램을 확인합니다.
-4. 주요 학습 콘텐츠나 사이트 기능을 변경했다면 `changelog.md`도 함께 갱신합니다. 기록 범위와 문장 형식은 [GUIDELINES.md](./GUIDELINES.md)의 대외용 업데이트 이력 기준을 따릅니다.
+4. 주요 학습 콘텐츠나 사이트 기능을 변경했다면 `changelog.md`도 함께 갱신합니다. 각 항목은 `**[범주] 유형** — 변경 내용` 형식으로 표시하며, 기록 범위·범주·문장 형식은 [GUIDELINES.md](./GUIDELINES.md)의 대외용 업데이트 이력 기준을 따릅니다.
 
 | 위치 | 역할 |
 | :--- | :--- |
