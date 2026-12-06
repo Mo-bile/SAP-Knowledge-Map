@@ -14,19 +14,25 @@ test('README and guidelines are excluded from the public site', async ({ request
 test('home introduces learning pages and sidebar ends with the changelog', async ({ page }, testInfo) => {
   await page.goto('./')
   const main = page.locator('main')
-  for (const title of ['Comprehensive Map', 'DDIC Map', 'ABAP Program Map', 'Open SQL Map', '퀴즈', '정답 및 해설']) {
+  for (const title of ['Comprehensive Map', 'DDIC Map', 'ABAP Program Map', 'Open SQL Map']) {
     await expect(main.getByRole('link', { name: title, exact: true })).toBeVisible()
   }
+  const week1Problem = main.locator('a[href$="/first-week/problem.html"]')
+  const week1Solution = main.locator('a[href$="/first-week/solution.html"]')
+  await expect(week1Problem).toHaveText('퀴즈')
+  await expect(week1Solution).toHaveText('정답 및 해설')
   await expect(main).not.toContainText('로컬 실행')
   await expect(main).not.toContainText('GUIDELINES')
   const links = page.locator('.VPSidebar .VPSidebarItem a[href]')
-  await expect(links).toHaveCount(8)
-  await expect(links).toHaveText(['01. Comprehensive Map', '02. DDIC Map', '03. ABAP Program Map', '04. Open SQL Map', '퀴즈', '정답 및 해설', '퀴즈', '정답 및 해설'])
+  await expect(links).toHaveText([
+    '01. Comprehensive Map', '02. DDIC Map', '03. ABAP Program Map', '04. Open SQL Map',
+    '퀴즈', '정답 및 해설', '퀴즈', '정답 및 해설', '퀴즈'
+  ])
   const mentoring = page.locator('.VPSidebar .VPSidebarItem.level-1').filter({ hasText: '멘토링 1주차' })
   await expect(mentoring).toHaveCount(1)
   await expect(mentoring.locator('a[href]')).toHaveText(['퀴즈', '정답 및 해설'])
   await expect(page.locator('.VPSidebar')).not.toContainText('작성 원칙')
-  await main.getByRole('link', { name: '퀴즈', exact: true }).click()
+  await week1Problem.click()
   await expect(page).toHaveURL(/mentoring\/first-week\/problem\.html$/)
   await expect(page.locator('main')).toContainText('문제')
   await page.locator('.VPDocFooter').getByRole('link', { name: /정답 및 해설/ }).click()
@@ -69,6 +75,42 @@ test('week 2 answers are discoverable from the sidebar, footer and home', async 
   await page.goto('./')
   await page.locator('main').getByRole('link', { name: '디버깅 해설 & 퀴즈 정답', exact: true }).click()
   await expect(page).toHaveURL(/mentoring\/second-week\/solution\.html$/)
+})
+
+test('week 3 quiz has collapsed hints and the answer is accessible by URL', async ({ page }, testInfo) => {
+  await page.goto('./')
+  const main = page.locator('main')
+  const problemLink = main.locator('a[href$="/third-week/problem.html"]')
+  await expect(problemLink).toHaveText('퀴즈')
+  await expect(page.locator('a[href$="/third-week/answer.html"]')).toHaveCount(0)
+  await problemLink.click()
+  await expect(page).toHaveURL(/mentoring\/third-week\/problem\.html$/)
+  await expect(page.locator('a[href$="/third-week/answer.html"]')).toHaveCount(0)
+  await expect(main.locator('a[href$="/images/detail-result.png"] img')).toBeVisible()
+  await expect(main.locator('img[src$="/images/summary-result.png"]')).toBeVisible()
+
+  const hints = main.locator('details')
+  await expect(hints).toHaveCount(6)
+  await expect(main.locator('details[open]')).toHaveCount(0)
+  const codeHints = hints.filter({ has: page.locator('pre') })
+  await expect(codeHints).toHaveCount(2)
+  for (const hint of await codeHints.all()) {
+    await expect(hint.locator('pre')).toBeHidden()
+    await hint.locator('summary').click()
+    await expect(hint.locator('pre')).toBeVisible()
+    await expect(hint.locator('pre')).toContainText('SELECT')
+    await hint.locator('summary').click()
+    await expect(hint.locator('pre')).toBeHidden()
+  }
+
+  if (testInfo.project.name === 'mobile') await page.getByRole('button', { name: '문서 목록', exact: true }).click()
+  const week3 = page.locator('.VPSidebar .VPSidebarItem.level-1').filter({ hasText: '멘토링 3주차' })
+  await expect(week3.locator('a[href]')).toHaveText(['퀴즈'])
+  await page.goto('mentoring/third-week/answer.html')
+  await expect(page).toHaveURL(/mentoring\/third-week\/answer\.html$/)
+  await expect(main.locator('h1')).toHaveText('3주차 멘토링 정답 및 해설')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+  await expect(main.locator('img[src$="/images/count-result.png"]')).toBeVisible()
 })
 
 for (const document of ['problem', 'solution']) {

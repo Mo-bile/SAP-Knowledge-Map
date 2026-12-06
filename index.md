@@ -36,3 +36,7 @@ SAP 개념의 위치와 역할, 서로 연결되는 흐름을 살펴보는 지�
 
 - [디버깅 실습 & 개념 퀴즈](./mentoring/second-week/problem.md) — 디버거로 변수와 테이블 값을 확인하고, 메모리 가공과 조회 조건을 점검합니다.
 - [디버깅 해설 & 퀴즈 정답](./mentoring/second-week/solution.md) — 디버깅 실습의 수정 코드와 개념 퀴즈 정답을 확인합니다.
+
+### 멘토링 3주차
+
+- [퀴즈](./mentoring/third-week/problem.md) — Classic ABAP으로 전표 품목을 조회하고 계정·전표통화별 차변 금액을 집계합니다.

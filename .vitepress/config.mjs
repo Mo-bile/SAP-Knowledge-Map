@@ -101,7 +101,9 @@ const config = withMermaid(defineConfig({
       'mentoring/first-week/problem.md': '멘토링 1주차 퀴즈',
       'mentoring/first-week/solution.md': '정답 및 해설',
       'mentoring/second-week/problem.md': '2주차 디버깅 실습 & 개념 퀴즈',
-      'mentoring/second-week/solution.md': '2주차 디버깅 해설 & 퀴즈 정답'
+      'mentoring/second-week/solution.md': '2주차 디버깅 해설 & 퀴즈 정답',
+      'mentoring/third-week/problem.md': '멘토링 3주차 퀴즈',
+      'mentoring/third-week/answer.md': '멘토링 3주차 정답 및 해설'
     }[pageData.filePath]
     if (learningTitle) pageData.title = learningTitle
     const snapshot = snapshots.find(version => pageData.filePath.startsWith(version.folder))
@@ -147,6 +149,9 @@ const config = withMermaid(defineConfig({
         { text: '멘토링 2주차', collapsed: false, items: [
           { text: '퀴즈', link: '/mentoring/second-week/problem' },
           { text: '정답 및 해설', link: '/mentoring/second-week/solution' }
+        ] },
+        { text: '멘토링 3주차', collapsed: false, items: [
+          { text: '퀴즈', link: '/mentoring/third-week/problem' }
         ] }
       ] }
     ],
