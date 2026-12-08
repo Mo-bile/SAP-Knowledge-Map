@@ -9,18 +9,14 @@ head:
 
 각 정답 코드를 별도의 Classic ABAP 연습 프로그램에서 `REPORT` 줄 아래에 붙여넣어 실행합니다.
 
+문제 1·2는 조회 결과를 담을 데이터 객체를 먼저 선언하고, `SELECTION-SCREEN` 블록에서 입력 필드와 기본값을 정의합니다. 선택 화면에서 실행하면 `START-OF-SELECTION`에서 조회와 후처리를 시작합니다.
+
 ## 문제 1. 전표 품목 조회와 internal table 후처리
 
 ### 정답 코드
 
 ```abap
 TABLES: bkpf.
-
-SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.
-  PARAMETERS: pa_bukrs TYPE bkpf-bukrs DEFAULT '1000',
-              pa_gjahr TYPE bkpf-gjahr DEFAULT '2025'.
-  SELECT-OPTIONS: so_belnr FOR bkpf-belnr.
-SELECTION-SCREEN END OF BLOCK b1.
 
 DATA: BEGIN OF gs_detail,
         bukrs     TYPE bkpf-bukrs,
@@ -38,44 +34,52 @@ DATA: BEGIN OF gs_detail,
       END OF gs_detail,
       gt_detail LIKE TABLE OF gs_detail.
 
-SELECT a~bukrs a~gjahr a~belnr a~blart
-       b~buzei b~hkont b~shkzg b~dmbtr b~mwskz
-       c~text1
-  INTO CORRESPONDING FIELDS OF TABLE gt_detail
-  FROM bkpf AS a
-  INNER JOIN bseg AS b
-    ON a~bukrs = b~bukrs
-   AND a~gjahr = b~gjahr
-   AND a~belnr = b~belnr
-  LEFT OUTER JOIN t007s AS c
-    ON c~mwskz = b~mwskz
-   AND c~spras = sy-langu
-   AND c~kalsm = 'TAXKR'
-  WHERE a~bukrs = pa_bukrs
-    AND a~gjahr = pa_gjahr
-    AND a~belnr IN so_belnr
-  ORDER BY a~belnr b~buzei.
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.
+  PARAMETERS: pa_bukrs TYPE bkpf-bukrs DEFAULT '1000',
+              pa_gjahr TYPE bkpf-gjahr DEFAULT '2025'.
+  SELECT-OPTIONS: so_belnr FOR bkpf-belnr.
+SELECTION-SCREEN END OF BLOCK b1.
 
-LOOP AT gt_detail INTO gs_detail.
-  CASE gs_detail-shkzg.
-    WHEN 'S'.
-      gs_detail-shkzg_txt = '차변'.
-    WHEN 'H'.
-      gs_detail-shkzg_txt = '대변'.
-    WHEN OTHERS.
-      gs_detail-shkzg_txt = '기타'.
-  ENDCASE.
+" 선택 화면에서 실행하면 아래 블록으로 넘어갑니다.
+START-OF-SELECTION.
+  SELECT a~bukrs a~gjahr a~belnr a~blart
+         b~buzei b~hkont b~shkzg b~dmbtr b~mwskz
+         c~text1
+    INTO CORRESPONDING FIELDS OF TABLE gt_detail
+    FROM bkpf AS a
+    INNER JOIN bseg AS b
+      ON a~bukrs = b~bukrs
+     AND a~gjahr = b~gjahr
+     AND a~belnr = b~belnr
+    LEFT OUTER JOIN t007s AS c
+      ON c~mwskz = b~mwskz
+     AND c~spras = sy-langu
+     AND c~kalsm = 'TAXKR'
+    WHERE a~bukrs = pa_bukrs
+      AND a~gjahr = pa_gjahr
+      AND a~belnr IN so_belnr
+    ORDER BY a~belnr b~buzei.
 
-  IF gs_detail-dmbtr >= 10000.
-    gs_detail-amt_grade = '고액'.
-  ELSE.
-    gs_detail-amt_grade = '일반'.
-  ENDIF.
+  LOOP AT gt_detail INTO gs_detail.
+    CASE gs_detail-shkzg.
+      WHEN 'S'.
+        gs_detail-shkzg_txt = '차변'.
+      WHEN 'H'.
+        gs_detail-shkzg_txt = '대변'.
+      WHEN OTHERS.
+        gs_detail-shkzg_txt = '기타'.
+    ENDCASE.
 
-  MODIFY gt_detail FROM gs_detail TRANSPORTING shkzg_txt amt_grade.
-ENDLOOP.
+    IF gs_detail-dmbtr >= 10000.
+      gs_detail-amt_grade = '고액'.
+    ELSE.
+      gs_detail-amt_grade = '일반'.
+    ENDIF.
 
-cl_demo_output=>display( gt_detail ).
+    MODIFY gt_detail FROM gs_detail TRANSPORTING shkzg_txt amt_grade.
+  ENDLOOP.
+
+  cl_demo_output=>display( gt_detail ).
 ```
 
 ### 핵심 해설
@@ -93,13 +97,6 @@ cl_demo_output=>display( gt_detail ).
 ```abap
 TABLES: bkpf.
 
-SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.
-  PARAMETERS: pa_bukrs TYPE bkpf-bukrs DEFAULT '1000',
-              pa_gjahr TYPE bkpf-gjahr DEFAULT '2025',
-              pa_min   TYPE bseg-wrbtr DEFAULT '10000'.
-  SELECT-OPTIONS: so_belnr FOR bkpf-belnr.
-SELECTION-SCREEN END OF BLOCK b1.
-
 DATA: BEGIN OF gs_summary,
         hkont     TYPE bseg-hkont,
         waers     TYPE bkpf-waers,
@@ -108,26 +105,35 @@ DATA: BEGIN OF gs_summary,
       END OF gs_summary,
       gt_summary LIKE TABLE OF gs_summary.
 
-SELECT b~hkont
-       a~waers
-       COUNT( * )     AS item_cnt
-       SUM( b~wrbtr ) AS total_amt
-  INTO CORRESPONDING FIELDS OF TABLE gt_summary
-  FROM bkpf AS a
-  INNER JOIN bseg AS b
-    ON a~bukrs = b~bukrs
-   AND a~gjahr = b~gjahr
-   AND a~belnr = b~belnr
-  WHERE a~bukrs = pa_bukrs
-    AND a~gjahr = pa_gjahr
-    AND a~belnr IN so_belnr
-    AND b~shkzg = 'S'
-  GROUP BY b~hkont a~waers
-  HAVING SUM( b~wrbtr ) >= pa_min.
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.
+  PARAMETERS: pa_bukrs TYPE bkpf-bukrs DEFAULT '1000',
+              pa_gjahr TYPE bkpf-gjahr DEFAULT '2025',
+              pa_min   TYPE bseg-wrbtr DEFAULT '10000'.
+  SELECT-OPTIONS: so_belnr FOR bkpf-belnr.
+SELECTION-SCREEN END OF BLOCK b1.
 
-SORT gt_summary BY total_amt DESCENDING.
+" 선택 화면에서 실행하면 아래 블록으로 넘어갑니다.
+START-OF-SELECTION.
+  SELECT b~hkont
+         a~waers
+         COUNT( * )     AS item_cnt
+         SUM( b~wrbtr ) AS total_amt
+    INTO CORRESPONDING FIELDS OF TABLE gt_summary
+    FROM bkpf AS a
+    INNER JOIN bseg AS b
+      ON a~bukrs = b~bukrs
+     AND a~gjahr = b~gjahr
+     AND a~belnr = b~belnr
+    WHERE a~bukrs = pa_bukrs
+      AND a~gjahr = pa_gjahr
+      AND a~belnr IN so_belnr
+      AND b~shkzg = 'S'
+    GROUP BY b~hkont a~waers
+    HAVING SUM( b~wrbtr ) >= pa_min.
 
-cl_demo_output=>display( gt_summary ).
+  SORT gt_summary BY total_amt DESCENDING.
+
+  cl_demo_output=>display( gt_summary ).
 ```
 
 ### 핵심 해설

@@ -5,9 +5,10 @@ Classic ABAP에서 전표 품목을 조회하고, 같은 조회 조건으로 계
 ## 진행 방법
 
 1. 두 문제를 각각 별도의 연습 프로그램에서 풉니다. 제공 코드를 프로그램의 `REPORT` 줄 아래에 붙여넣습니다.
-2. 선언부와 selection screen(선택 화면)은 제공됩니다. Open SQL 조회와 internal table 후처리를 작성합니다.
-3. 먼저 스스로 구현해 보고, 막히면 문제별 힌트를 1단계부터 순서대로 펼칩니다.
-4. 결과는 실행 화면에서 각 문제의 자가 검증 항목과 비교합니다.
+2. 조회 결과를 담을 데이터 객체를 먼저 선언하고, selection screen(선택 화면)의 입력 필드와 기본값을 정의합니다.
+3. 선택 화면에서 실행하면 `START-OF-SELECTION`으로 넘어갑니다. 이 블록에 Open SQL 조회와 internal table 후처리를 작성합니다.
+4. 먼저 스스로 구현해 보고, 막히면 문제별 힌트를 1단계부터 순서대로 펼칩니다.
+5. 결과는 실행 화면에서 각 문제의 자가 검증 항목과 비교합니다.
 
 ## 문제 1. 전표 품목 조회와 internal table 후처리
 
@@ -38,12 +39,6 @@ Classic ABAP에서 전표 품목을 조회하고, 같은 조회 조건으로 계
 ```abap
 TABLES: bkpf.
 
-SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.
-  PARAMETERS: pa_bukrs TYPE bkpf-bukrs DEFAULT '1000',
-              pa_gjahr TYPE bkpf-gjahr DEFAULT '2025'.
-  SELECT-OPTIONS: so_belnr FOR bkpf-belnr.
-SELECTION-SCREEN END OF BLOCK b1.
-
 DATA: BEGIN OF gs_detail,
         bukrs     TYPE bkpf-bukrs,
         gjahr     TYPE bkpf-gjahr,
@@ -60,11 +55,19 @@ DATA: BEGIN OF gs_detail,
       END OF gs_detail,
       gt_detail LIKE TABLE OF gs_detail.
 
-* 1. 전표 품목과 세금코드 설명을 조회하여 gt_detail에 저장합니다.
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.
+  PARAMETERS: pa_bukrs TYPE bkpf-bukrs DEFAULT '1000',
+              pa_gjahr TYPE bkpf-gjahr DEFAULT '2025'.
+  SELECT-OPTIONS: so_belnr FOR bkpf-belnr.
+SELECTION-SCREEN END OF BLOCK b1.
 
-* 2. gt_detail을 순회하며 차변·대변 구분과 금액 등급을 채웁니다.
+" 선택 화면에서 실행하면 아래 블록으로 넘어갑니다.
+START-OF-SELECTION.
+  " 1. 전표 품목과 세금코드 설명을 조회하여 gt_detail에 저장합니다.
 
-cl_demo_output=>display( gt_detail ).
+  " 2. gt_detail을 순회하며 차변·대변 구분과 금액 등급을 채웁니다.
+
+  cl_demo_output=>display( gt_detail ).
 ```
 
 ### 단계별 힌트
@@ -140,13 +143,6 @@ ENDLOOP.
 ```abap
 TABLES: bkpf.
 
-SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.
-  PARAMETERS: pa_bukrs TYPE bkpf-bukrs DEFAULT '1000',
-              pa_gjahr TYPE bkpf-gjahr DEFAULT '2025',
-              pa_min   TYPE bseg-wrbtr DEFAULT '10000'.
-  SELECT-OPTIONS: so_belnr FOR bkpf-belnr.
-SELECTION-SCREEN END OF BLOCK b1.
-
 DATA: BEGIN OF gs_summary,
         hkont     TYPE bseg-hkont,
         waers     TYPE bkpf-waers,
@@ -155,7 +151,16 @@ DATA: BEGIN OF gs_summary,
       END OF gs_summary,
       gt_summary LIKE TABLE OF gs_summary.
 
-* 조회, 집계, 정렬, 출력 코드를 작성합니다.
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME.
+  PARAMETERS: pa_bukrs TYPE bkpf-bukrs DEFAULT '1000',
+              pa_gjahr TYPE bkpf-gjahr DEFAULT '2025',
+              pa_min   TYPE bseg-wrbtr DEFAULT '10000'.
+  SELECT-OPTIONS: so_belnr FOR bkpf-belnr.
+SELECTION-SCREEN END OF BLOCK b1.
+
+" 선택 화면에서 실행하면 아래 블록으로 넘어갑니다.
+START-OF-SELECTION.
+  " 조회, 집계, 정렬, 출력 코드를 작성합니다.
 ```
 
 ### 단계별 힌트
@@ -200,7 +205,7 @@ SORT gt_summary BY total_amt DESCENDING.
 
 ## 보너스. 원본이 0건인데 집계 결과는 왜 1행일까?
 
-문제 2 코드 맨 아래에 다음 코드를 추가하고, 출력 화면에서 `gv_cnt`, `gv_dbcnt`, `gv_subrc`를 확인합니다. 이 예제의 두 조건을 동시에 만족하는 회사코드는 없습니다.
+문제 2의 `START-OF-SELECTION` 블록 끝에 다음 코드를 추가하고, 출력 화면에서 `gv_cnt`, `gv_dbcnt`, `gv_subrc`를 확인합니다. 이 예제의 두 조건을 동시에 만족하는 회사코드는 없습니다.
 
 ```abap
 DATA: gv_cnt   TYPE i,
