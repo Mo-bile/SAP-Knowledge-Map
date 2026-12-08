@@ -106,7 +106,7 @@ SELECT a~bukrs a~gjahr a~belnr a~blart
   ORDER BY a~belnr b~buzei.
 
 LOOP AT gt_detail INTO gs_detail.
-* CASE와 IF로 두 필드의 값을 채웁니다.
+  " CASE와 IF로 두 필드의 값을 채웁니다.
   MODIFY gt_detail FROM gs_detail TRANSPORTING shkzg_txt amt_grade.
 ENDLOOP.
 ```
@@ -196,7 +196,7 @@ SELECT b~hkont a~waers
     ON ...
   WHERE ...
   GROUP BY b~hkont a~waers
-  HAVING ...
+  HAVING ....
 
 SORT gt_summary BY total_amt DESCENDING.
 ```

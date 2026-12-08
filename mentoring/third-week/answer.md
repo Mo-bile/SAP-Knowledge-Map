@@ -191,6 +191,6 @@ cl_demo_output=>display( gt_count ).
 
 ![GT_COUNT 결과 화면. ITEM_CNT, DBCNT, SUBRC는 WITH ALIAS에서 0, 1, 0이고 WITHOUT ALIAS에서 0, 0, 4입니다.](/mentoring/third-week/images/count-result.png)
 
-두 회사코드 조건을 동시에 만족하는 전표가 없으므로 `gv_cnt`는 `0`입니다. `GROUP BY` 없이 전체를 집계하고 `COUNT( * )`에 alias를 붙이면, ABAP에 `0`을 담은 집계 결과 한 행이 전달됩니다. 그 결과 `sy-dbcnt`는 `1`, `sy-subrc`는 `0`입니다. [SAP ABAP 7.52 집계 구문](https://help.sap.com/doc/abapdocu_752_index_htm/7.52/en-US/abapselect_clause_col_spec.htm)
+두 회사코드 조건을 동시에 만족하는 전표가 없으므로 `item_cnt`는 `0`입니다. `GROUP BY` 없이 전체를 집계하고 `COUNT( * )`에 alias를 붙이면, ABAP에 `0`을 담은 집계 결과 한 행이 전달됩니다. 그 결과 `sy-dbcnt`는 `1`, `sy-subrc`는 `0`입니다. [SAP ABAP 7.52 집계 구문](https://help.sap.com/doc/abapdocu_752_index_htm/7.52/en-US/abapselect_clause_col_spec.htm)
 
 이 예제처럼 `COUNT( * )`가 유일한 조회 항목일 때 alias를 생략하면, 원본 0건에 대해 `sy-dbcnt = 0`, `sy-subrc = 4`가 적용됩니다.
