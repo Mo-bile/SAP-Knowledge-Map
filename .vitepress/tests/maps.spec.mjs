@@ -30,7 +30,8 @@ for (const [url, title, label, sidebarName] of maps) {
     }).map(node => node.textContent))
     expect(clippedLabels).toEqual([])
     await expect(page.locator('.mermaid--error, vite-error-overlay')).toHaveCount(0)
-    await diagram.click()
+    // The center may be a cross-map link. Open the viewer from the diagram margin.
+    await diagram.click({ position: { x: 12, y: 12 } })
     const viewer = page.getByRole('dialog', { name: 'Diagram viewer' })
     await expect(viewer).toBeVisible()
     const scale = viewer.getByLabel('Zoom level')
@@ -118,7 +119,7 @@ test('clicking elsewhere in a zoomed viewer clears selected map text', async ({ 
 test('touch drag, pinch zoom and landscape fit', async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'Chromium mobile touch emulation')
   await page.goto('03.ABAP%20program.html')
-  await page.getByRole('button', { name: 'Open diagram in fullscreen viewer' }).first().tap()
+  await page.getByRole('button', { name: 'Open diagram in fullscreen viewer' }).first().tap({ position: { x: 12, y: 12 } })
   const viewer = page.getByRole('dialog', { name: 'Diagram viewer' })
   const svg = viewer.locator('svg')
   const scale = viewer.getByLabel('Zoom level')

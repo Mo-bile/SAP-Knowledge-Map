@@ -17,7 +17,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   await expect(diagram).toContainText('다건 결과 적재')
   await expect(diagram).toContainText('메모리 · 상태 관찰')
   await expect(diagram).toContainText('실행 제어 · 위치 확인')
-  for (const pair of ['ELEM_SCR_GATE', 'ITAB_SCR_GATE', 'ELEM_SQL_GATE', 'WA_SQL_GATE', 'ITAB_SQL_GATE', 'ITAB_LOGIC', 'WA_LOGIC']) {
+  for (const pair of ['SCR_GATE_LOGIC', 'LOGIC_SCR_GATE', 'LOGIC_SQL_GATE', 'ELEM_SCR_GATE', 'ITAB_SCR_GATE', 'ELEM_SQL_GATE', 'WA_SQL_GATE', 'ITAB_SQL_GATE', 'ITAB_LOGIC', 'WA_LOGIC']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(1)
   }
   for (const pair of ['STEP2_SQL_LAYER', 'STEP2_SQL_GATE']) {
@@ -43,7 +43,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
     const roleBounds = roles.map(node => node.getBoundingClientRect())
     const observer = svg.querySelector('.node[id*="-flowchart-DEBUG-"]').getBoundingClientRect()
     const memory = svg.querySelector('.cluster[id$="-STEP2"]').getBoundingClientRect()
-    const roleX = id => svg.querySelector(`.node[id*="-flowchart-${id}-"]`).getBoundingClientRect().x
+    const roleY = id => svg.querySelector(`.node[id*="-flowchart-${id}-"]`).getBoundingClientRect().y
     const memoryObjects = ['ELEM', 'ITAB', 'WA'].map(id => svg.querySelector(`.node[id*="-flowchart-${id}-"]`).getBoundingClientRect())
     const labels = [...svg.querySelectorAll('.edgeLabel > .label')].filter(node => node.textContent.trim()).map(node => node.getBoundingClientRect())
     const nodeBounds = [...svg.querySelectorAll('.node')].map(node => node.getBoundingClientRect())
@@ -66,7 +66,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
       labelNodeOverlaps,
       overlappingLabels,
       clippedNodes,
-      roleOrder: roleX('SCR_GATE') < roleX('SQL_GATE') && roleX('SQL_GATE') < roleX('LOGIC'),
+      roleOrder: bounds.top >= memory.bottom && roleY('SCR_GATE') < roleY('LOGIC') && roleY('LOGIC') < roleY('SQL_GATE'),
       observerBelowRuntime: observer.top >= bounds.bottom,
       bottomGap: bounds.bottom - Math.max(...roleBounds.map(rect => rect.bottom)),
       observationGap: observer.top - bounds.bottom,
@@ -153,6 +153,7 @@ test('Report events run down the right column or below the program on mobile', a
   } else {
     expect(report.x).toBeGreaterThan(program.x + program.width)
     expect(report.y).toBeCloseTo(program.y, 0)
+    expect(Math.abs(report.height - program.height)).toBeLessThan(program.height * 0.04)
   }
   let bottom = report.y
   for (let i = 0; i <= 4; i++) {

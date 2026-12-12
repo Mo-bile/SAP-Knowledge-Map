@@ -312,3 +312,15 @@ dialog.mermaid-view-overlay {
     grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   }
 }
+
+/* Match both vertical diagrams while keeping their native SVG proportions. */
+@media (min-width: 960px) {
+  .vp-doc .abap-vertical .mermaid svg {
+    max-height: 87dvh;
+  }
+}
+
+/* Leave the WA-to-logic path clear of the runtime heading, including in fullscreen. */
+svg:has([id*="-L_SCR_GATE_LOGIC_"]) .cluster[id$="-STEP3"] .cluster-label {
+  translate: -105px 0;
+}
