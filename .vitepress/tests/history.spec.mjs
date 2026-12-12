@@ -20,6 +20,7 @@ test('a past version changes only the selected map and other links open current 
   await main.getByRole('link', { name: 'ABAP Program Map', exact: true }).click()
   await expect(page).toHaveURL(url => url.pathname === `/SAP-Knowledge-Map/${abap}`)
   await pastMaps.click({ timeout: 5_000 })
+  await expect(mapHeader.locator('a[href*="2026-12-12-report/03."]')).toHaveCount(1)
   await expect(mapHeader.locator('a[href*="2026-12-12/03."]')).toHaveCount(1)
   await expect(mapHeader.getByRole('link', { name: november, exact: true })).toHaveAttribute('href', `/SAP-Knowledge-Map/history/2026-11-25/${abap}`)
   await expect(mapHeader.getByRole('link', { name: december, exact: true })).toHaveAttribute('href', `/SAP-Knowledge-Map/history/2026-12-01/${abap}`)

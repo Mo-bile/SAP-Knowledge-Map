@@ -8,6 +8,14 @@ const initialMapSet = [
 
 export const snapshots = [
   {
+    folder: 'history/2026-12-12-report/',
+    label: '2026.12.12 · Report 실행 단계별 협력 설명 추가 전',
+    maps: [
+      ...initialMapSet,
+      { id: 'screen', file: '05.Screen.md', title: 'Screen Map', description: '선택 화면의 동적 제어와 입력 검증' }
+    ]
+  },
+  {
     folder: 'history/2026-12-12/',
     label: '2026.12.12 · Screen 지도 추가 전',
     maps: initialMapSet
