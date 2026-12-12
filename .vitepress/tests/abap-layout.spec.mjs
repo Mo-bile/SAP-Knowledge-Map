@@ -141,3 +141,23 @@ test('ABAP arrowheads connect conditions, results and debugging to their cards',
     }
   }
 })
+
+test('Report events run down the right column or below the program on mobile', async ({ page }, testInfo) => {
+  await page.goto('03.ABAP%20program.html')
+  const diagrams = page.locator('.abap-diagrams .mermaid svg')
+  await expect(diagrams).toHaveCount(2)
+  const program = await diagrams.first().boundingBox()
+  const report = await diagrams.last().boundingBox()
+  if (testInfo.project.name === 'mobile') {
+    expect(report.y).toBeGreaterThan(program.y + program.height)
+  } else {
+    expect(report.x).toBeGreaterThan(program.x + program.width)
+    expect(report.y).toBeCloseTo(program.y, 0)
+  }
+  let bottom = report.y
+  for (let i = 0; i <= 4; i++) {
+    const box = await diagrams.last().locator(`.node[id*="-flowchart-E${i}-"]`).boundingBox()
+    expect(box.y).toBeGreaterThan(bottom)
+    bottom = box.y + box.height
+  }
+})
