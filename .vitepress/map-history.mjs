@@ -6,6 +6,7 @@ const initialMapSet = [
   { id: 'open-sql', file: '04.Open SQL.md', title: 'Open SQL Map', description: 'DB 접근 및 데이터 조회 흐름' }
 ]
 
+// Keep intermediate snapshots routable for previously shared links.
 export const snapshots = [
   {
     folder: 'history/2026-12-12-report/',
@@ -32,3 +33,6 @@ export const snapshots = [
     maps: initialMapSet
   }
 ]
+
+// Only the first, pre-change snapshot in each YYYY-MM-DD folder appears in the menu.
+export const dailySnapshots = snapshots.filter(({ folder }) => /^history\/\d{4}-\d{2}-\d{2}\/$/.test(folder))

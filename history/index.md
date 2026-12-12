@@ -8,11 +8,7 @@ next: false
 
 # MAP 히스토리
 
-주요 변경 시점의 MAP을 한 묶음으로 보관합니다. 웹에서는 각 지도의 **과거 MAP 보기**에서 해당 지도의 보관본을 열 수 있습니다.
-
-## 2026.12.12 · Report 실행 단계별 협력 설명 추가 전
-
-[Comprehensive Map](./2026-12-12-report/01.comprehensive%20map.md) · [DDIC Map](./2026-12-12-report/02.DDIC.md) · [ABAP Program Map](./2026-12-12-report/03.ABAP%20program.md) · [Open SQL Map](./2026-12-12-report/04.Open%20SQL.md) · [Screen Map](./2026-12-12-report/05.Screen.md)
+각 지도는 하루에 한 번, 그날 첫 변경 전 상태를 기준으로 보관합니다. **과거 MAP 보기**에서는 현재 지도와 내용이 다른 날짜만 표시합니다.
 
 ## 2026.12.12 · Screen 지도 추가 전
 

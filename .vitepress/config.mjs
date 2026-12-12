@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-mermaid-viewer'
 import { maps } from './maps.mjs'
-import { snapshots } from './map-history.mjs'
+import { dailySnapshots, snapshots } from './map-history.mjs'
 
 const base = '/SAP-Knowledge-Map/'
 const mapFilename = map => map.file.replace(/^maps\//, '')
@@ -121,7 +121,7 @@ const config = withMermaid(defineConfig({
       pageData.frontmatter.aside = false
       pageData.frontmatter.pageClass = 'knowledge-map'
       pageData.frontmatter.mapHasNodeLinks = snapshot?.hasNodeLinks !== false
-      pageData.frontmatter.mapVersions = snapshots
+      pageData.frontmatter.mapVersions = dailySnapshots
         .filter(version => version !== snapshot)
         .flatMap(version => {
           const archivedMap = version.maps.find(entry => entry.id === map.id)
