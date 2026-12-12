@@ -10,6 +10,12 @@ next: false
 
 주요 변경 시점의 MAP을 한 묶음으로 보관합니다. 웹에서는 각 지도의 **과거 MAP 보기**에서 해당 지도의 보관본을 열 수 있습니다.
 
+## 2026.12.12 · Screen 지도 추가 전
+
+Report 이벤트와 화면 처리 흐름을 확장하기 전의 지도 4개를 보관했습니다.
+
+[Comprehensive Map](./2026-12-12/01.comprehensive%20map.md) · [DDIC Map](./2026-12-12/02.DDIC.md) · [ABAP Program Map](./2026-12-12/03.ABAP%20program.md) · [Open SQL Map](./2026-12-12/04.Open%20SQL.md)
+
 ## 2026.12.01 · ABAP 메모리·조회·디버깅 관계 정리
 
 <!-- Source: 70ae99a98c8d6aecbdc4155917aa86ea73056a6e -->

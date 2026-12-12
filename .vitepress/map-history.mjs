@@ -8,6 +8,11 @@ const initialMapSet = [
 
 export const snapshots = [
   {
+    folder: 'history/2026-12-12/',
+    label: '2026.12.12 · Screen 지도 추가 전',
+    maps: initialMapSet
+  },
+  {
     folder: 'history/2026-12-01/',
     label: '2026.12.01 · ABAP 메모리·조회·디버깅 관계 정리',
     maps: initialMapSet
