@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 test('ABAP runtime and state observation stay compact', async ({ page }) => {
   await page.goto('03.ABAP%20program.html')
-  const diagram = page.locator('.mermaid')
+  const diagram = page.locator('.mermaid').first()
   await expect(diagram.locator('svg')).toBeVisible()
   await expect(diagram.locator('.node circle')).toHaveCount(0)
   await expect(diagram.locator('.node[id*="-flowchart-CLONE-"]')).toHaveCount(0)
@@ -89,7 +89,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
 
 test('ABAP arrowheads connect conditions, results and debugging to their cards', async ({ page }) => {
   await page.goto('03.ABAP%20program.html')
-  const diagram = page.locator('.mermaid')
+  const diagram = page.locator('.mermaid').first()
   await expect(diagram.locator('svg')).toBeVisible()
   for (const theme of ['light', 'dark']) {
     const before = await diagram.locator('svg').innerHTML()

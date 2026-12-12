@@ -11,13 +11,14 @@ SAP의 개별 문법이나 기능을 파편적으로 암기하지 않고, 전체
 | **[03.ABAP program.md](./maps/03.ABAP%20program.md)** | **실행 로직과 메모리 흐름.** 설계도(`Data Types`)를 참조해 실제 런타임 메모리 객체(`Data Objects`: Work Area, Internal Table)를 생성하고, 내부 메모리에서의 보관·가공 협력과 디버깅 흐름을 정리한 문서입니다. |
 | **[04.Open SQL.md](./maps/04.Open%20SQL.md)** | **DB 접근 계층 (Open SQL).** ABAP 프로그램의 데이터 요청이 `Database Interface`와 `Table Buffer`를 거쳐 DB와 협력하고 프로그램 메모리(WA/ITAB)로 적재되는 파이프라인을 정리한 문서입니다. |
 | **[mentoring/first-week/problem.md](./mentoring/first-week/problem.md)** | **개념 검증 및 실습 문제.** 맵으로 정리한 계층·참조·메모리 동작을 실제 코드와 시나리오에 적용해 보며, '안다는 착각'과 오개념을 점검하기 위한 문서입니다. |
+| **[05.Screen.md](./maps/05.Screen.md)** | 선택 화면의 동적 제어와 입력 검증, 메시지 처리를 정리합니다. |
 | **[changelog.md](./changelog.md)** | **대외용 업데이트 이력.** 학습 콘텐츠와 사이트 기능의 주요 추가·변경·제거 사항을 날짜별로 안내합니다. |
 | **[history/index.md](./history/index.md)** | **MAP 히스토리.** 주요 변경 시점의 지도 묶음과 핵심 변경사항입니다. |
 | **[GUIDELINES.md](./GUIDELINES.md)** | **지식 맵 작성·확장 원칙 (SSOT).** 새로운 개념을 지도에 추가하거나 리팩터링할 때 계층과 관계가 꼬이지 않도록 유지하는 설계 기준 문서입니다. |
 
 ## 활용 방식
 - 새로운 SAP 개념을 학습하거나 정리할 때는 [GUIDELINES.md](./GUIDELINES.md)의 원칙에 따라 기존 지도에 연결합니다.
-- 각 문서는 독립된 요약본이 아니라 **상위 지도(`01`) → 데이터 구조(`02`) → 실행 로직(`03`) → DB 접근(`04`) → 검증(`problem`)** 순으로 맥락이 이어지도록 유지합니다.
+- 각 문서는 독립된 요약본이 아니라 **상위 지도(`01`) → 데이터 구조(`02`) → 실행 로직(`03`) → DB 접근(`04`) 또는 화면 제어(`05`) → 검증(`problem`)** 순으로 맥락이 이어지도록 유지합니다.
 
 ## 웹에서 열람
 
@@ -29,6 +30,7 @@ GitHub Pages 주소: [SAP Knowledge Map](https://mo-bile.github.io/SAP-Knowledge
 - [DDIC Map](https://mo-bile.github.io/SAP-Knowledge-Map/02.DDIC.html)
 - [ABAP Program Map](https://mo-bile.github.io/SAP-Knowledge-Map/03.ABAP%20program.html)
 - [Open SQL Map](https://mo-bile.github.io/SAP-Knowledge-Map/04.Open%20SQL.html)
+- [Screen Map](https://mo-bile.github.io/SAP-Knowledge-Map/05.Screen.html)
 
 최초 배포 전에는 위 주소가 열리지 않을 수 있습니다. 별도 로그인이나 프로그램 설치 없이 브라우저에서 열람합니다.
 
@@ -75,7 +77,7 @@ npm run docs:preview
 
 | 위치 | 역할 |
 | :--- | :--- |
-| `maps/*.md` | 맵 4개의 학습 원본 |
+| `maps/*.md` | 맵 5개의 학습 원본 |
 | `mentoring/first-week/*.md` | 멘토링 1주차 퀴즈·정답 및 해설 원본 |
 | `mentoring/second-week/*.md` | 멘토링 2주차 디버깅 실습·개념 퀴즈와 멘토용 해설 원본 |
 | `.vitepress/config.mjs`, `maps.mjs` | 사이트 및 탐색 설정 |
@@ -86,7 +88,7 @@ npm run docs:preview
 | `.vitepress/tests/`, `playwright.config.mjs` | 원본 지도 렌더링 및 조작 회귀 테스트 |
 | `.github/workflows/pages.yml` | GitHub Pages 자동 빌드·배포 |
 
-웹에는 홈, 맵 4개, 멘토링 1·2주차 자료와 업데이트 이력을 제공합니다. 각 지도의 **과거 MAP 보기**에서 해당 지도의 보관본을 열 수 있습니다. 사이드바의 `학습 자료` 아래에 주차별 메뉴를 두고, 사이드바 하단의 이름·이메일 표시 바로 위에 `업데이트 이력` 링크를 둡니다. 두 주차 모두 퀴즈와 정답·해설을 사이드바와 홈 학습 자료에 표시합니다.
+웹에는 홈, 맵 5개, 멘토링 1·2주차 자료와 업데이트 이력을 제공합니다. 각 지도의 **과거 MAP 보기**에서 해당 지도의 보관본을 열 수 있습니다. 사이드바의 `학습 자료` 아래에 주차별 메뉴를 두고, 사이드바 하단의 이름·이메일 표시 바로 위에 `업데이트 이력` 링크를 둡니다. 두 주차 모두 퀴즈와 정답·해설을 사이드바와 홈 학습 자료에 표시합니다.
 
 현재 지도와 내용이 같은 보관본은 **과거 MAP 보기**에서 숨깁니다. 현재 지도의 내용이 바뀌면 해당 보관본이 목록에 표시됩니다. 과거판을 열어도 사이드바와 지도 속 이동 링크는 현재 페이지로 연결됩니다.
 

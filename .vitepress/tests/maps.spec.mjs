@@ -4,7 +4,8 @@ const maps = [
   ['01.comprehensive%20map.html', 'Comprehensive Map', 'SAPUI5', '01. Comprehensive Map'],
   ['02.DDIC.html', 'DDIC Map', 'Domain', '02. DDIC Map'],
   ['03.ABAP%20program.html', 'ABAP Program Map', 'Internal Table', '03. ABAP Program Map'],
-  ['04.Open%20SQL.html', 'Open SQL Map', 'Table Buffer', '04. Open SQL Map']
+  ['04.Open%20SQL.html', 'Open SQL Map', 'Table Buffer', '04. Open SQL Map'],
+  ['05.Screen.html', 'Screen Map', 'MODIFY SCREEN', '05. Screen Map']
 ]
 
 for (const [url, title, label, sidebarName] of maps) {
@@ -20,7 +21,7 @@ for (const [url, title, label, sidebarName] of maps) {
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
     // Source folders may change; shared URLs and their active navigation stay stable.
     await expect(page.locator('.VPSidebarItem.is-active').getByRole('link', { name: sidebarName, exact: true, includeHidden: true })).toHaveCount(1)
-    const diagram = page.getByRole('button', { name: 'Open diagram in fullscreen viewer' })
+    const diagram = page.getByRole('button', { name: 'Open diagram in fullscreen viewer' }).first()
     await expect(diagram.locator('svg')).toBeVisible()
     await expect(diagram).toContainText(label)
     const clippedLabels = await diagram.locator('foreignObject').evaluateAll(nodes => nodes.filter(node => {
@@ -117,7 +118,7 @@ test('clicking elsewhere in a zoomed viewer clears selected map text', async ({ 
 test('touch drag, pinch zoom and landscape fit', async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'Chromium mobile touch emulation')
   await page.goto('03.ABAP%20program.html')
-  await page.getByRole('button', { name: 'Open diagram in fullscreen viewer' }).tap()
+  await page.getByRole('button', { name: 'Open diagram in fullscreen viewer' }).first().tap()
   const viewer = page.getByRole('dialog', { name: 'Diagram viewer' })
   const svg = viewer.locator('svg')
   const scale = viewer.getByLabel('Zoom level')
@@ -157,7 +158,7 @@ test('home links, sidebar navigation and dark theme keep graphs usable', async (
   await expect(page.locator('main')).toContainText('SAP Knowledge Map')
   await page.locator('main').getByRole('link', { name: 'ABAP Program Map', exact: true }).click()
   await expect(page).toHaveURL(/03\.ABAP%20program\.html$/)
-  await expect(page.locator('.mermaid svg')).toBeVisible()
+  await expect(page.locator('.mermaid svg').first()).toBeVisible()
   const lightFill = await page.locator('.mermaid svg .node rect').first().evaluate(node => getComputedStyle(node).fill)
   // The browser's color preference is also supported without opening mobile menus.
   await page.emulateMedia({ colorScheme: 'dark' })
@@ -165,7 +166,7 @@ test('home links, sidebar navigation and dark theme keep graphs usable', async (
   await expect.poll(async () => page.locator('.mermaid svg .node rect').first().evaluate(node => getComputedStyle(node).fill)).not.toBe(lightFill)
   for (const [url, , label] of maps) {
     await page.goto(url)
-    const diagram = page.locator('.mermaid')
+    const diagram = page.locator('.mermaid').first()
     await expect(diagram.locator('svg')).toBeVisible()
     await expect(diagram).toContainText(label)
     const fills = await diagram.locator('svg .node rect').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fill))
@@ -174,7 +175,7 @@ test('home links, sidebar navigation and dark theme keep graphs usable', async (
   }
   await page.emulateMedia({ colorScheme: 'light' })
   await expect(page.locator('html')).not.toHaveClass(/dark/)
-  await expect(page.locator('.mermaid svg')).toBeVisible()
+  await expect(page.locator('.mermaid svg').first()).toBeVisible()
   if (testInfo.project.name === 'desktop') {
     const sidebar = await page.locator('.VPSidebar').boundingBox()
     expect(sidebar.width).toBeGreaterThanOrEqual(250)
@@ -186,7 +187,7 @@ test('home links, sidebar navigation and dark theme keep graphs usable', async (
     await expect.poll(async () => page.locator('.mermaid svg .node rect').first().evaluate(node => getComputedStyle(node).fill)).not.toBe(lightFill)
     await page.locator('.VPSidebar').getByRole('link', { name: '02. DDIC Map', exact: true }).click()
     await expect(page).toHaveURL(/02\.DDIC\.html$/)
-    await expect(page.locator('.mermaid svg')).toBeVisible()
+    await expect(page.locator('.mermaid svg').first()).toBeVisible()
   }
   expect(errors).toEqual([])
 })

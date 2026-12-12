@@ -19,11 +19,15 @@ SAP 개념의 위치와 역할, 서로 연결되는 흐름을 살펴보는 지�
 
 ## [ABAP Program Map](./maps/03.ABAP%20program.md)
 
-**실행 로직 및 메모리 흐름.** 데이터 타입을 참조해 메모리 객체를 만들고, Work Area와 Internal Table을 가공하는 과정을 살펴봅니다.
+**실행 로직 및 메모리 흐름.** 데이터 타입을 참조해 메모리 객체를 만들고, Work Area와 Internal Table을 가공하는 과정과 Report 이벤트 순서을 살펴봅니다.
 
 ## [Open SQL Map](./maps/04.Open%20SQL.md)
 
 **DB 접근 및 데이터 조회 흐름.** ABAP의 요청이 Database Interface와 Table Buffer를 거쳐 DB 및 프로그램 메모리로 이어지는 경로를 살펴봅니다.
+
+## [Screen Map](./maps/05.Screen.md)
+
+**선택 화면과 사용자 입력.** 화면 속성을 바꾸고 입력을 검증한 뒤 본 로직으로 넘어가는 과정을 살펴봅니다.
 
 ## 학습 자료
 

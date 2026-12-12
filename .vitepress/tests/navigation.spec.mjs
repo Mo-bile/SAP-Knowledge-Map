@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test'
 
 const maps = [
-  ['01.comprehensive%20map.html', [['PROG', '03.ABAP%20program.html'], ['SQL', '04.Open%20SQL.html'], ['DDIC', '02.DDIC.html']]],
+  ['01.comprehensive%20map.html', [['SCR', '05.Screen.html'], ['PROG', '03.ABAP%20program.html'], ['SQL', '04.Open%20SQL.html'], ['DDIC', '02.DDIC.html']]],
   ['02.DDIC.html', [['TBL_DEF', '03.ABAP%20program.html'], ['DB', '04.Open%20SQL.html']]],
-  ['03.ABAP%20program.html', [['GLO', '02.DDIC.html'], ['SQL_GATE', '04.Open%20SQL.html']]],
-  ['04.Open%20SQL.html', [['REQ', '03.ABAP%20program.html'], ['DB', '02.DDIC.html'], ['MEM', '03.ABAP%20program.html']]]
+  ['03.ABAP%20program.html', [['SCR_GATE', '05.Screen.html'], ['E2', '05.Screen.html'], ['GLO', '02.DDIC.html'], ['SQL_GATE', '04.Open%20SQL.html']]],
+  ['04.Open%20SQL.html', [['REQ', '03.ABAP%20program.html'], ['DB', '02.DDIC.html'], ['MEM', '03.ABAP%20program.html']]],
+  ['05.Screen.html', [['UI_EL', '03.ABAP%20program.html'], ['BACK_ABAP', '03.ABAP%20program.html']]]
 ]
 
 test('map links stay underlined and cursors distinguish zoom, pan and navigation', async ({ page }, testInfo) => {
@@ -41,7 +42,7 @@ for (const [source, links] of maps) {
     for (const fullscreen of [false, true]) {
       for (const [node, target] of links) {
         await page.goto(source)
-        const diagram = page.locator('.mermaid')
+        const diagram = page.locator('.mermaid').nth(node === 'E2' ? 1 : 0)
         await expect(diagram.locator('svg')).toBeVisible()
         if (fullscreen) {
           await diagram.focus()
@@ -53,7 +54,7 @@ for (const [source, links] of maps) {
         if (testInfo.project.name === 'mobile') await link.tap()
         else await link.click()
         await expect(page).toHaveURL(new URL(target, page.url()).href)
-        await expect(page.locator('.mermaid svg')).toBeVisible()
+        await expect(page.locator('.mermaid svg').first()).toBeVisible()
         await expect(page.getByRole('dialog', { name: 'Diagram viewer' })).toHaveCount(0)
       }
     }
