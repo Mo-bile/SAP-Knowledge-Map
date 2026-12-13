@@ -329,3 +329,47 @@ svg:has([id*="-L_SCR_GATE_LOGIC_"]) .cluster[id$="-STEP3"] .cluster-label {
 svg:has([id*="-L_ITAB_ELEM_"]) .edgeLabel [data-id="L_ITAB_WA_0"] {
   translate: 58px 10px;
 }
+
+.Layout .VPNavBarTitle {
+  height: var(--vp-nav-height);
+  display: flex;
+  align-items: center;
+}
+
+.Layout .VPNavBarTitle a.title {
+  width: fit-content;
+  height: auto;
+  border: 0;
+}
+
+.sidebar-toggle {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .Layout:has(.VPSidebar) .sidebar-toggle {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: calc(var(--vp-z-index-nav) + 1);
+    top: calc(var(--vp-nav-height) / 2 - 18px);
+    left: calc(var(--vp-sidebar-width) - 48px);
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    color: var(--vp-c-text-2);
+  }
+
+  .sidebar-toggle:hover {
+    background: var(--vp-c-default-soft);
+    color: var(--vp-c-text-1);
+  }
+
+  .Layout:has(.sidebar-toggle[aria-expanded='false']) .VPSidebar {
+    display: none;
+  }
+
+  .Layout:has(.sidebar-toggle[aria-expanded='false']) .VPContent.has-sidebar {
+    padding-left: 0;
+  }
+}

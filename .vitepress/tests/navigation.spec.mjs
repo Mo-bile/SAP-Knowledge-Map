@@ -61,3 +61,29 @@ for (const [source, links] of maps) {
     expect(errors).toEqual([])
   })
 }
+
+test('sidebar toggle and title home link have separate targets', async ({ page, isMobile }) => {
+  await page.goto('changelog.html')
+  const title = page.locator('.VPNavBarTitle a')
+  const toggle = page.locator('.sidebar-toggle')
+  if (isMobile) {
+    await expect(toggle).toBeHidden()
+    await page.getByRole('button', { name: '문서 목록' }).click()
+    await expect(page.locator('.VPSidebar')).toBeInViewport()
+    await page.keyboard.press('Escape')
+  } else {
+    const content = page.locator('.VPContent')
+    const padding = await content.evaluate(el => getComputedStyle(el).paddingLeft)
+    await toggle.click()
+    await expect(page.locator('.VPSidebar')).toBeHidden()
+    await expect(content).toHaveCSS('padding-left', '0px')
+    await toggle.click()
+    await expect(page.locator('.VPSidebar')).toBeVisible()
+    await expect(content).toHaveCSS('padding-left', padding)
+    const box = await title.boundingBox()
+    await page.mouse.click(box.x + box.width + 5, box.y + box.height / 2)
+    await expect(page).toHaveURL(/changelog.html$/)
+  }
+  await title.click()
+  await expect(page).toHaveURL(/SAP-Knowledge-Map\/$/)
+})

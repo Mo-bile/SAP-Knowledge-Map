@@ -141,7 +141,6 @@ const config = withMermaid(defineConfig({
     }
   },
   themeConfig: {
-    nav: [{ text: '홈', link: '/' }],
     sidebar: [
       { text: 'Knowledge Maps', items: mapItems },
       { text: '학습 자료', items: [

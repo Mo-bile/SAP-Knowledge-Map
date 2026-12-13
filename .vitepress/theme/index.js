@@ -1,10 +1,36 @@
 import DefaultTheme from 'vitepress/theme'
-import { h, onMounted, onUnmounted } from 'vue'
+import { h, ref, onMounted, onUnmounted } from 'vue'
 import { useData, withBase } from 'vitepress'
 import 'vitepress-mermaid-viewer/style.css'
 import './style.css'
 
 const mapLink = path => withBase(encodeURI(path))
+
+const SidebarToggle = {
+  setup() {
+    const expanded = ref(true)
+    return () => {
+      const label = expanded.value ? '맵 목록 접기' : '맵 목록 펼치기'
+      return h('button', {
+        class: 'sidebar-toggle',
+        type: 'button',
+        title: label,
+        'aria-label': label,
+        'aria-controls': 'VPSidebarNav',
+        'aria-expanded': expanded.value,
+        onClick: () => { expanded.value = !expanded.value }
+      }, [
+        h('svg', {
+          width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none',
+          stroke: 'currentColor', 'stroke-width': 1.7, 'aria-hidden': true
+        }, [
+          h('rect', { x: 2, y: 4, width: 20, height: 16, rx: 2 }),
+          h('path', { d: expanded.value ? 'M9 4v16 M17 9l-3 3 3 3' : 'M9 4v16 M14 9l3 3-3 3' })
+        ])
+      ])
+    }
+  }
+}
 
 export default {
   extends: DefaultTheme,
@@ -41,6 +67,7 @@ export default {
   Layout() {
     const { frontmatter, page } = useData()
     return h(DefaultTheme.Layout, null, {
+      'layout-top': () => h(SidebarToggle),
       'doc-before': () => frontmatter.value.mapTitle && h('header', { class: 'map-heading' }, [
         h('h1', frontmatter.value.mapTitle),
         h('p', frontmatter.value.mapDescription),
