@@ -24,10 +24,10 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   for (const pair of ['STEP2_SQL_LAYER', 'STEP2_SQL_GATE']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(0)
   }
-  for (const pair of ['WA_SQL_GATE', 'ITAB_SQL_GATE']) {
-    const databaseLink = diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)
-    await expect(databaseLink).toHaveAttribute('marker-start', /pointStart/)
-    await expect(databaseLink).toHaveAttribute('marker-end', /pointEnd/)
+  for (const pair of ['ITAB_ELEM', 'WA_SQL_GATE', 'ITAB_SQL_GATE']) {
+    const bidirectionalLink = diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)
+    await expect(bidirectionalLink).toHaveAttribute('marker-start', /pointStart/)
+    await expect(bidirectionalLink).toHaveAttribute('marker-end', /pointEnd/)
   }
   // Memory observation belongs to the whole block, not only WA.
   const memoryObservation = diagram.locator('.flowchart-link[id*="-L_STEP2_DEBUG_LAYER_"]')

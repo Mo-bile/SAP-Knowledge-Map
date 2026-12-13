@@ -324,3 +324,8 @@ dialog.mermaid-view-overlay {
 svg:has([id*="-L_SCR_GATE_LOGIC_"]) .cluster[id$="-STEP3"] .cluster-label {
   translate: -105px 0;
 }
+
+/* Keep the row-operation label clear of the ITAB-to-variable curve. */
+svg:has([id*="-L_ITAB_ELEM_"]) .edgeLabel [data-id="L_ITAB_WA_0"] {
+  translate: 58px 10px;
+}
