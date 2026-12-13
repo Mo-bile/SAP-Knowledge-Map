@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 
 const november = '2026.11.25 · Open SQL 지도 추가 및 실행 흐름 정리'
 const december = '2026.12.01 · ABAP 메모리·조회·디버깅 관계 정리'
+const combined = '2026.12.12~13 · Report와 선택 화면 흐름 개선 전'
 const abap = '03.ABAP%20program.html'
 const ddic = '02.DDIC.html'
 
@@ -20,7 +21,8 @@ test('a past version changes only the selected map and other links open current 
   await main.getByRole('link', { name: 'ABAP Program Map', exact: true }).click()
   await expect(page).toHaveURL(url => url.pathname === `/SAP-Knowledge-Map/${abap}`)
   await pastMaps.click({ timeout: 5_000 })
-  await expect(mapHeader.getByRole('link', { name: /^2026\.12\.12/ })).toHaveCount(1)
+  await expect(mapHeader.getByRole('link', { name: /^2026\.12\.1[23]/ })).toHaveCount(1)
+  await expect(mapHeader.getByRole('link', { name: combined, exact: true })).toBeVisible()
   await expect(mapHeader.locator('a[href*="2026-12-12/03."]')).toHaveCount(1)
   await expect(mapHeader.getByRole('link', { name: november, exact: true })).toHaveAttribute('href', `/SAP-Knowledge-Map/history/2026-11-25/${abap}`)
   await expect(mapHeader.getByRole('link', { name: december, exact: true })).toHaveAttribute('href', `/SAP-Knowledge-Map/history/2026-12-01/${abap}`)
@@ -64,4 +66,13 @@ test('a past version changes only the selected map and other links open current 
   await expect(mapHeader.getByRole('heading', { name: 'DDIC Map' })).toBeVisible()
   await expect(mapHeader.getByRole('link', { name: '현재 MAP 보기', exact: true })).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+test('the combined entry opens the first available Screen snapshot', async ({ page }) => {
+  await page.goto('05.Screen.html')
+  const header = page.locator('.map-heading')
+  await header.getByText('과거 MAP 보기', { exact: true }).click()
+  await header.getByRole('link', { name: combined, exact: true }).click()
+  await expect(page).toHaveURL(/history\/2026-12-13\/05\.Screen\.html$/)
+  await expect(header.getByText(combined, { exact: true })).toBeVisible()
 })

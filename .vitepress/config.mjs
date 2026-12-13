@@ -124,6 +124,7 @@ const config = withMermaid(defineConfig({
       pageData.frontmatter.mapVersions = dailySnapshots
         .filter(version => version !== snapshot)
         .flatMap(version => {
+          if (version.menuMapIds && !version.menuMapIds.includes(map.id)) return []
           const archivedMap = version.maps.find(entry => entry.id === map.id)
           if (!archivedMap) return []
           if (mapContent(siteConfig.srcDir, `${version.folder}${archivedMap.file}`) === currentContent) return []

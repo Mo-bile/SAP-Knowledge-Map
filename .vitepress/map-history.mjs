@@ -11,11 +11,16 @@ const screenMapSet = [
   { id: 'screen', file: '05.Screen.md', title: 'Screen Map', description: '선택 화면의 동적 제어와 입력 검증' }
 ]
 
+// Screen first appeared after the December 12 snapshot. Only its December 13
+// copy completes the combined entry. Other December 13 URLs remain accessible.
+const reportAndScreen = '2026.12.12~13 · Report와 선택 화면 흐름 개선 전'
+
 // Keep intermediate snapshots routable for previously shared links.
 export const snapshots = [
   {
     folder: 'history/2026-12-13/',
-    label: '2026.12.13 · 선택 화면 검증 경로 분리 전',
+    label: reportAndScreen,
+    menuMapIds: ['screen'],
     maps: screenMapSet
   },
   {
@@ -25,7 +30,7 @@ export const snapshots = [
   },
   {
     folder: 'history/2026-12-12/',
-    label: '2026.12.12 · Screen 지도 추가 전',
+    label: reportAndScreen,
     maps: initialMapSet
   },
   {

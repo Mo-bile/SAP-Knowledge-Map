@@ -10,15 +10,11 @@ next: false
 
 각 지도는 하루에 한 번, 그날 첫 변경 전 상태를 기준으로 보관합니다. **과거 MAP 보기**에서는 현재 지도와 내용이 다른 날짜만 표시합니다.
 
-## 2026.12.13 · 선택 화면 검증 경로 분리 전
+## 2026.12.12~13 · Report와 선택 화면 흐름 개선 전
 
-[Comprehensive Map](./2026-12-13/01.comprehensive%20map.md) · [DDIC Map](./2026-12-13/02.DDIC.md) · [ABAP Program Map](./2026-12-13/03.ABAP%20program.md) · [Open SQL Map](./2026-12-13/04.Open%20SQL.md) · [Screen Map](./2026-12-13/05.Screen.md)
+01~04번은 12일 첫 변경 전 상태입니다. 12일에 추가한 05번은 13일 검증 경로를 분리하기 전 상태입니다.
 
-## 2026.12.12 · Screen 지도 추가 전
-
-Report 이벤트와 화면 처리 흐름을 확장하기 전의 지도 4개를 보관했습니다.
-
-[Comprehensive Map](./2026-12-12/01.comprehensive%20map.md) · [DDIC Map](./2026-12-12/02.DDIC.md) · [ABAP Program Map](./2026-12-12/03.ABAP%20program.md) · [Open SQL Map](./2026-12-12/04.Open%20SQL.md)
+[Comprehensive Map](./2026-12-12/01.comprehensive%20map.md) · [DDIC Map](./2026-12-12/02.DDIC.md) · [ABAP Program Map](./2026-12-12/03.ABAP%20program.md) · [Open SQL Map](./2026-12-12/04.Open%20SQL.md) · [Screen Map](./2026-12-13/05.Screen.md)
 
 ## 2026.12.01 · ABAP 메모리·조회·디버깅 관계 정리
 
