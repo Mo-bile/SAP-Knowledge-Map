@@ -6,15 +6,22 @@ const initialMapSet = [
   { id: 'open-sql', file: '04.Open SQL.md', title: 'Open SQL Map', description: 'DB 접근 및 데이터 조회 흐름' }
 ]
 
+const screenMapSet = [
+  ...initialMapSet,
+  { id: 'screen', file: '05.Screen.md', title: 'Screen Map', description: '선택 화면의 동적 제어와 입력 검증' }
+]
+
 // Keep intermediate snapshots routable for previously shared links.
 export const snapshots = [
   {
+    folder: 'history/2026-12-13/',
+    label: '2026.12.13 · 선택 화면 검증 경로 분리 전',
+    maps: screenMapSet
+  },
+  {
     folder: 'history/2026-12-12-report/',
     label: '2026.12.12 · Report 실행 단계별 협력 설명 추가 전',
-    maps: [
-      ...initialMapSet,
-      { id: 'screen', file: '05.Screen.md', title: 'Screen Map', description: '선택 화면의 동적 제어와 입력 검증' }
-    ]
+    maps: screenMapSet
   },
   {
     folder: 'history/2026-12-12/',
