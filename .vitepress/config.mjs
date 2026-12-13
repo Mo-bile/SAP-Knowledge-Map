@@ -56,7 +56,7 @@ const config = withMermaid(defineConfig({
           for (const token of block.children || []) {
             if (token.type !== 'link_open') continue
             const href = token.attrGet('href')
-            if (href) token.attrSet('href', href.replace(/^\.\/maps\//, './'))
+            if (href) token.attrSet('href', href.replace(/^((?:\.\.?\/)+)maps\//, '$1'))
           }
         }
       })
@@ -103,7 +103,9 @@ const config = withMermaid(defineConfig({
       'mentoring/second-week/problem.md': '2주차 디버깅 실습 & 개념 퀴즈',
       'mentoring/second-week/solution.md': '2주차 디버깅 해설 & 퀴즈 정답',
       'mentoring/third-week/problem.md': '멘토링 3주차 퀴즈',
-      'mentoring/third-week/answer.md': '멘토링 3주차 정답 및 해설'
+      'mentoring/third-week/answer.md': '멘토링 3주차 정답 및 해설',
+      'mentoring/fourth-week/problem.md': '멘토링 4주차 퀴즈',
+      'mentoring/fourth-week/answer.md': '멘토링 4주차 정답 및 해설'
     }[pageData.filePath]
     if (learningTitle) pageData.title = learningTitle
     const snapshot = snapshots.find(version => pageData.filePath.startsWith(version.folder))
@@ -153,6 +155,9 @@ const config = withMermaid(defineConfig({
         ] },
         { text: '멘토링 3주차', collapsed: false, items: [
           { text: '퀴즈', link: '/mentoring/third-week/problem' }
+        ] },
+        { text: '멘토링 4주차', collapsed: false, items: [
+          { text: '퀴즈', link: '/mentoring/fourth-week/problem' }
         ] }
       ] }
     ],

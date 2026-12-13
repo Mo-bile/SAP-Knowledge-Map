@@ -26,7 +26,7 @@ test('home introduces learning pages and sidebar ends with the changelog', async
   const links = page.locator('.VPSidebar .VPSidebarItem a[href]')
   await expect(links).toHaveText([
     '01. Comprehensive Map', '02. DDIC Map', '03. ABAP Program Map', '04. Open SQL Map', '05. Screen Map',
-    '퀴즈', '정답 및 해설', '퀴즈', '정답 및 해설', '퀴즈'
+    '퀴즈', '정답 및 해설', '퀴즈', '정답 및 해설', '퀴즈', '퀴즈'
   ])
   const mentoring = page.locator('.VPSidebar .VPSidebarItem.level-1').filter({ hasText: '멘토링 1주차' })
   await expect(mentoring).toHaveCount(1)
@@ -111,6 +111,33 @@ test('week 3 quiz has collapsed hints and the answer is accessible by URL', asyn
   await expect(main.locator('h1')).toHaveText('3주차 멘토링 정답 및 해설')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
   await expect(main.locator('img[src$="/images/count-result.png"]')).toBeVisible()
+})
+
+test('week 4 links only to the quiz and keeps the answer unlisted', async ({ page }) => {
+  await page.goto('./')
+  const main = page.locator('main')
+  const quiz = main.locator('a[href$="/fourth-week/problem.html"]')
+  const answerLinks = page.locator('a[href*="/fourth-week/answer"]')
+  await expect(quiz).toHaveText('퀴즈')
+  await expect(answerLinks).toHaveCount(0)
+  await quiz.click()
+  await expect(main.locator('h2')).toHaveCount(5)
+  await expect(main.locator('pre')).toHaveCount(3)
+  for (const title of ['03. ABAP Program Map', '05. Screen Map', '3주차 문제 1']) {
+    const link = main.getByRole('link', { name: title, exact: true }).first()
+    const url = await link.evaluate(a => a.href)
+    expect((await page.request.get(url)).status(), url).toBe(200)
+  }
+  const week4 = page.locator('.VPSidebar .VPSidebarItem.level-1').filter({ hasText: '멘토링 4주차' })
+  await expect(week4.locator('a[href]')).toHaveText(['퀴즈'])
+  await expect(answerLinks).toHaveCount(0)
+
+  await page.goto('mentoring/fourth-week/answer.html')
+  await expect(main.locator('h1')).toHaveText('4주차 멘토링 정답 및 해설')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+  await expect(page.locator('.VPDocFooter a[href]')).toHaveCount(0)
+  await expect(main).toContainText('SCREEN-ACTIVE')
+  await expect(main).toContainText('PERFORM process_data.')
 })
 
 for (const document of ['problem', 'solution']) {
