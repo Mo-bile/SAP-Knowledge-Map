@@ -36,7 +36,7 @@ INITIALIZATION.
   APPEND '4. INITIALIZATION' TO gt_log.
 ```
 
-### 예측 질문
+### 실행 결과 예측
 
 1. 처음 열린 selection screen(선택 화면)에서 `pa_date`에는 어떤 날짜가 표시될까요? 바로 `F8`을 누르면 `gt_log`에는 어떤 순서로 행이 추가될까요?
 2. `START-OF-SELECTION.` 한 줄만 맨 앞에 `*`를 붙여 주석 처리합니다. 아래의 `APPEND` 문은 그대로 두고 프로그램을 새로 실행합니다. 선택 화면에서 `Enter`를 두 번 누른 다음 `F8`을 누르면 `3. START-OF-SELECTION` 문구는 몇 번 출력될까요?
@@ -70,7 +70,7 @@ START-OF-SELECTION.
   cl_demo_output=>display( pa_bukrs ).
 ```
 
-### 예측 질문
+### 실행 결과 예측
 
 1. `pa_plain`과 `pa_hide`를 각각 클릭했을 때 체크 표시와 `pa_bukrs` 입력 필드는 어떻게 바뀔까요? `pa_hide`에서 `USER-COMMAND uc1`을 제거한 뒤에는 체크 직후와 `Enter`를 누른 뒤의 화면을 비교해 보세요.
 2. 원래 코드로 복원한 뒤 `pa_hide`를 체크했다가 해제합니다. `screen-active = '1'`을 지정하는 구문이 없어도 `pa_bukrs`가 다시 표시될까요?
@@ -108,7 +108,7 @@ START-OF-SELECTION.
   cl_demo_output=>display( 'START-OF-SELECTION 진입' ).
 ```
 
-### 예측 질문
+### 실행 결과 예측
 
 `pa_bukrs`를 `9999`로 유지하고 `pa_mode`에 `E`, `S`, `D`를 각각 입력해 `F8`으로 실행합니다. `D`는 이 실습에서 `DISPLAY LIKE` 구문을 선택하기 위해 정한 값입니다.
 

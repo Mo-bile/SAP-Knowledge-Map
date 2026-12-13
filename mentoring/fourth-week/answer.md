@@ -47,7 +47,7 @@ AT SELECTION-SCREEN.
 1. `pa_plain`은 클릭하면 체크 표시만 바뀝니다. `pa_hide`는 체크 즉시 `pa_bukrs`를 숨깁니다. `USER-COMMAND uc1`을 제거하면 체크 직후에는 입력 필드가 그대로 보이고, `Enter`를 누르면 숨겨집니다.
 2. 원래 코드에서 `pa_hide`를 해제하면 `pa_bukrs` 입력 필드가 **다시 표시됩니다**.
 3. `MODIF ID g1`으로 지정한 그룹은 `SCREEN-GROUP1`에서 대문자 `'G1'`로 비교할 수 있습니다. `G2`에 속한 `pa_gjahr`는 이 조건에 해당하지 않습니다.
-4. 입력 필드를 숨긴 채 `F8`을 누르면 **`1000`**이 출력됩니다. 화면 속성을 바꿔도 데이터 객체 `pa_bukrs`에는 입력한 값이 남아 있습니다.
+4. 입력 필드를 숨긴 채 `F8`을 누르면 `1000`이 출력됩니다. 화면 속성을 바꿔도 데이터 객체 `pa_bukrs`에는 입력한 값이 남아 있습니다.
 
 ### 핵심 해설
 
@@ -55,7 +55,7 @@ AT SELECTION-SCREEN.
 
 **정적 정의**는 선택 화면 선언부에서 `PARAMETERS ... OBLIGATORY`로 필수 입력을 지정하거나 `SELECTION-SCREEN COMMENT`로 안내 문구를 배치하는 등 화면 요소와 속성을 미리 정하는 것입니다. 문제 1의 `INITIALIZATION`은 첫 화면이 열리기 전에 `pa_date`의 값을 설정하며, PBO마다 다시 실행되지 않습니다.
 
-**`MODIFY SCREEN`의 적용 범위**는 한 번의 화면 표시입니다. 다음 PBO가 시작되면 `SCREEN-ACTIVE`는 `'1'`로 설정되고 `INPUT`, `OUTPUT`, `INVISIBLE` 등은 각 요소의 정적 정의를 따릅니다.
+`MODIFY SCREEN`의 적용 범위는 한 번의 화면 표시입니다. 다음 PBO가 시작되면 `SCREEN-ACTIVE`는 `'1'`로 설정되고 `INPUT`, `OUTPUT`, `INVISIBLE` 등은 각 요소의 정적 정의를 따릅니다.
 
 | 시점 | PBO에서 실행되는 처리 | `pa_bukrs` |
 | --- | --- | --- |
@@ -79,9 +79,9 @@ AT SELECTION-SCREEN.
 
 ### 핵심 해설
 
-1. **`TYPE 'E'`**가 `AT SELECTION-SCREEN`에서 발생하면 현재 입력 처리가 중단됩니다. 사용자는 선택 화면에서 값을 수정한 뒤 다시 실행할 수 있습니다.
-2. **`TYPE 'S'`**는 `MESSAGE` 다음 문장부터 처리를 계속합니다. 메시지는 기본적으로 다음 화면의 상태 표시줄에 나타납니다. 이 예제에서는 `F8`으로 실행했으므로 `START-OF-SELECTION`에 진입합니다.
-3. **`DISPLAY LIKE 'E'`**는 표시 아이콘을 오류 형태로 바꿉니다. 실제 메시지 유형은 `S`이므로 실행은 계속됩니다. 아이콘과 별개로 `cl_demo_output`에 `START-OF-SELECTION 진입`이 출력되는지 확인하면 실행 흐름을 구분할 수 있습니다.
+1. `TYPE 'E'`가 `AT SELECTION-SCREEN`에서 발생하면 현재 입력 처리가 중단됩니다. 사용자는 선택 화면에서 값을 수정한 뒤 다시 실행할 수 있습니다.
+2. `TYPE 'S'`는 `MESSAGE` 다음 문장부터 처리를 계속합니다. 메시지는 기본적으로 다음 화면의 상태 표시줄에 나타납니다. 이 예제에서는 `F8`으로 실행했으므로 `START-OF-SELECTION`에 진입합니다.
+3. `DISPLAY LIKE 'E'`는 표시 아이콘을 오류 형태로 바꿉니다. 실제 메시지 유형은 `S`이므로 실행은 계속됩니다. 아이콘과 별개로 `cl_demo_output`에 `START-OF-SELECTION 진입`이 출력되는지 확인하면 실행 흐름을 구분할 수 있습니다.
 
 실습에서는 메시지 문구를 코드에 직접 작성했습니다. 여러 프로그램에서 공유할 메시지는 `SE91`의 Message Class에서 관리할 수 있습니다. 선택 화면에 표시할 필드 레이블은 Selection Text로, 프로그램에서 사용하는 일반 문구는 Text Symbol로 관리합니다.
 
@@ -100,7 +100,7 @@ AT SELECTION-SCREEN.
 
 3주차 문제 1의 전역 선언과 선택 화면을 각각 `_TOP`과 `_S`에 둔 뒤 아래처럼 나눌 수 있습니다. 조회와 후처리 코드는 주석으로 줄여 표시했습니다.
 
-**`_E`에서 처리 순서를 지정합니다.**
+`_E`에서 처리 순서를 지정합니다.
 
 ```abap
 START-OF-SELECTION.
@@ -109,7 +109,7 @@ START-OF-SELECTION.
   PERFORM display_data.
 ```
 
-**`_F`에서 각 Subroutine을 정의합니다.**
+`_F`에서 각 Subroutine을 정의합니다.
 
 ```abap
 FORM get_data.
@@ -127,6 +127,6 @@ ENDFORM.
 
 ### 핵심 해설
 
-1. **`INCLUDE`**는 프로그램을 생성할 때 해당 위치에 별도의 소스를 포함합니다. `_TOP`, `_S`, `_E`, `_F`는 이 실습에서 역할을 구분하기 위해 사용하는 명명 관례입니다.
-2. **`PERFORM`**은 `FORM ... ENDFORM`으로 정의한 Subroutine을 호출합니다. 처리가 끝나면 호출한 위치로 돌아와 다음 문장을 실행합니다.
+1. `INCLUDE`는 프로그램을 생성할 때 해당 위치에 별도의 소스를 포함합니다. `_TOP`, `_S`, `_E`, `_F`는 이 실습에서 역할을 구분하기 위해 사용하는 명명 관례입니다.
+2. `PERFORM`은 `FORM ... ENDFORM`으로 정의한 Subroutine을 호출합니다. 처리가 끝나면 호출한 위치로 돌아와 다음 문장을 실행합니다.
 3. **변수의 범위.** Subroutine 내부에서 선언한 지역 변수는 해당 Subroutine에서만 사용할 수 있습니다. 같은 프로그램의 전역 데이터에도 접근할 수 있으므로 `display_data`에서 `_TOP`에 선언한 `gt_detail`을 바로 출력할 수 있습니다.
