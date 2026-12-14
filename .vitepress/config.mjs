@@ -153,7 +153,8 @@ const config = withMermaid(defineConfig({
           { text: '정답 및 해설', link: '/mentoring/second-week/solution' }
         ] },
         { text: '멘토링 3주차', collapsed: false, items: [
-          { text: '퀴즈', link: '/mentoring/third-week/problem' }
+          { text: '퀴즈', link: '/mentoring/third-week/problem' },
+          { text: '정답 및 해설', link: '/mentoring/third-week/answer' }
         ] },
         { text: '멘토링 4주차', collapsed: false, items: [
           { text: '퀴즈', link: '/mentoring/fourth-week/problem' }
