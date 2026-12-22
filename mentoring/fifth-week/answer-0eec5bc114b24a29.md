@@ -129,7 +129,7 @@ ENDFORM.
 | Import | `IV_MID` | `INT4` | MID 기준 |
 | Export | `EV_RESULT` | `ZESUBRC` | 성공 `'T'`, 실패 `'F'` |
 | Export | `EV_MSG` | `SGTXT` | 처리 메시지 |
-| Tables | `CT_ITEM` | `STRUCTURE ZS_W05_GRADE` | 금액을 받아 같은 행에 등급을 채움 |
+| Tables | `ET_ITEM` | `STRUCTURE ZS_W05_GRADE` | 금액을 받아 같은 행에 등급을 채움 |
 
 ```abap
   DATA ls_item TYPE zs_w05_grade.
@@ -140,7 +140,7 @@ ENDFORM.
     RETURN.
   ENDIF.
 
-  LOOP AT ct_item INTO ls_item.
+  LOOP AT et_item INTO ls_item.
     IF ls_item-dmbtr LT 0.
       ev_result = 'F'.
       ev_msg    = '금액은 0 이상이어야 합니다.'.
@@ -148,7 +148,7 @@ ENDFORM.
     ENDIF.
   ENDLOOP.
 
-  LOOP AT ct_item INTO ls_item.
+  LOOP AT et_item INTO ls_item.
     IF ls_item-dmbtr GE iv_high.
       ls_item-grade = 'HIGH'.
     ELSEIF ls_item-dmbtr GE iv_mid.
@@ -156,14 +156,14 @@ ENDFORM.
     ELSE.
       ls_item-grade = 'LOW'.
     ENDIF.
-    MODIFY ct_item FROM ls_item TRANSPORTING grade.
+    MODIFY et_item FROM ls_item TRANSPORTING grade.
   ENDLOOP.
 
   ev_result = 'T'.
   ev_msg    = '등급 판정이 완료되었습니다.'.
 ```
 
-`CT_ITEM`에는 호출자가 보낸 금액이 이미 들어 있습니다. 시작할 때 `REFRESH ct_item`을 실행하면 판정할 행이 모두 사라집니다. 먼저 모든 금액을 검사한 뒤 등급만 수정하면 마지막 행에서 음수를 발견해도 앞 행의 등급은 바뀌지 않습니다.
+`ET_ITEM`에는 호출자가 보낸 금액이 이미 들어 있습니다. 시작할 때 `REFRESH et_item`을 실행하면 판정할 행이 모두 사라집니다. 먼저 모든 금액을 검사한 뒤 등급만 수정하면 마지막 행에서 음수를 발견해도 앞 행의 등급은 바뀌지 않습니다.
 
 ### STEP 3. `_F` · FM 호출을 한 곳에 모으기
 
@@ -181,7 +181,7 @@ FORM get_grade TABLES pt_item STRUCTURE zs_w05_grade
       ev_result = gv_result
       ev_msg    = gv_msg
     TABLES
-      ct_item   = pt_item.
+      et_item   = pt_item.
 
 ENDFORM.
 ```

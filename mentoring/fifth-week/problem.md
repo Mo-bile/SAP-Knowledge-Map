@@ -133,7 +133,7 @@ Function Group에 아래 인터페이스로 일반 FM을 만들고 활성화하�
 | Import | `IV_MID` | `INT4` | MID 기준 |
 | Export | `EV_RESULT` | `ZESUBRC` | 성공 `'T'`, 실패 `'F'` |
 | Export | `EV_MSG` | `SGTXT` | 처리 메시지 |
-| Tables | `CT_ITEM` | `STRUCTURE ZS_W05_GRADE` | 금액을 받아 같은 행에 등급을 채움 |
+| Tables | `ET_ITEM` | `STRUCTURE ZS_W05_GRADE` | 금액을 받아 같은 행에 등급을 채움 |
 
 - HIGH 기준이 MID 기준 이하이거나 금액이 음수인 행이 하나라도 있으면 `'F'`와 원인을 돌려주세요. 이때 어느 행의 등급도 바꾸지 않습니다.
 - 금액이 HIGH 기준 이상이면 HIGH, 그보다 작고 MID 기준 이상이면 MID, 나머지는 LOW입니다.
