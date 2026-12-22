@@ -22,11 +22,25 @@
 9. 프로그램 A가 `pa_bukrs`를 선언했으므로 별도 Function Group의 FM에서도 그 이름만 적으면 A의 입력값을 읽을 수 있다. (O / X)
 10. 같은 FM의 `EXPORTING` 안에서 `iv_bukrs = pa_bukrs`와 `iv_gjahr = pa_gjahr` 두 줄의 위치만 맞바꿔도 각각 같은 값이 전달된다. (O / X)
 11. `FORM`의 매개변수 `pv_amt`에 타입을 지정하지 않았다. 정수 변수 `lv_total`에 `pv_amt`를 더할 때, 전달한 문자값 `'ABC'`는 자동으로 숫자 0으로 처리된다. (O / X)
-12. 아래 FM을 호출한 뒤에도 `gt_docu`에는 3행이 남는다. (O / X)
+12. `gt_docu`에 3행이 있다. 다음 코드에서 `WRITE`의 출력값은 3이다. (O / X)
+
+    **호출 프로그램**
 
     ```abap
-    " 호출부: TABLES et_docu = gt_docu (3행)
-    " FM 진입 시 iv_belnr는 초기값
+    DATA lv_count TYPE i.
+
+    CLEAR pa_belnr.
+    CALL FUNCTION 'Z_GET_DOCU'
+      EXPORTING iv_belnr = pa_belnr
+      TABLES    et_docu  = gt_docu.
+
+    DESCRIBE TABLE gt_docu LINES lv_count.
+    WRITE lv_count.
+    ```
+
+    **`Z_GET_DOCU` 내부**
+
+    ```abap
     IF iv_belnr IS INITIAL.
       RETURN.
     ENDIF.
