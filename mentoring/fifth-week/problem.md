@@ -21,8 +21,8 @@
 8. `TYPE c LENGTH 4`인 변수를 `CHANGING VALUE(pv_grade)`로 전달했다. 서브루틴이 마지막으로 `pv_grade = 'HIGH'.`를 실행하고 정상 종료하면 호출자의 변수에 `'HIGH'`가 남는다. (O / X)
 9. 프로그램 A가 `pa_bukrs`를 선언했으므로 별도 Function Group의 FM에서도 그 이름만 적으면 A의 입력값을 읽을 수 있다. (O / X)
 10. 같은 FM의 `EXPORTING` 안에서 `iv_bukrs = pa_bukrs`와 `iv_gjahr = pa_gjahr` 두 줄의 위치만 맞바꿔도 각각 같은 값이 전달된다. (O / X)
-11. 제네릭 금액 매개변수에 문자값 `'ABC'`를 넘겨도 합산할 때 자동으로 숫자 0으로 처리된다. (O / X)
-12. 같은 internal table을 `TABLES`로 전달해 FM을 두 번 호출했다. 두 번째 호출에서 FM이 internal table을 비우기 전에 입력 누락으로 `RETURN`하면 첫 호출의 품목이 남을 수 있다. (O / X)
+11. `FORM`의 매개변수 `pv_amt`에 타입을 지정하지 않았다. 정수 변수 `lv_total`에 `pv_amt`를 더할 때, 전달한 문자값 `'ABC'`는 자동으로 숫자 0으로 처리된다. (O / X)
+12. 첫 번째 FM 호출 후 internal table `gt_docu`에 품목이 3행 들어 있다. 호출 프로그램은 이 테이블을 비우지 않고 같은 FM에 다시 `TABLES et_docu = gt_docu`로 전달했다. 이번에는 FM이 입력 누락을 확인하고 `et_docu`를 수정하지 않은 채 즉시 `RETURN`했다. 두 번째 호출 직후 `gt_docu`에는 여전히 3행이 있다. (O / X)
 
 ## 실습 진행 방법
 
