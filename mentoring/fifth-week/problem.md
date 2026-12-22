@@ -12,24 +12,31 @@
 2. `PERFORM`은 호출부의 변수명과 `FORM`의 매개변수명이 같은 것끼리 연결한다. (O / X)
 3. `FORM test USING pv_amt.`에서 `pv_amt`에 대입해도 호출자가 넘긴 숫자 변수의 값은 보존된다. (O / X)
 4. `FORM`의 매개변수에 타입을 지정하지 않으면 호출할 때 넘긴 변수의 타입을 따른다. (O / X)
-5. FM의 Import 탭에 정의한 `IV_HIGH`에 값을 넘기려면 호출부의 `EXPORTING`에 적는다. (O / X)
+5. FM의 Import 탭에 정의한 `IV_NUM1`에 값을 넘기려면 호출부의 `EXPORTING`에 적는다. (O / X)
 6. FM이 `RETURN`까지 오류 없이 실행되면 `EV_RESULT`는 자동으로 `'T'`가 된다. (O / X)
 
 ### 2차 · 실행 상황 판단
 
 7. FM의 Export 탭에 `EV_MSG`를 정의했다면 호출부도 `EXPORTING ev_msg = gv_msg`로 메시지를 받는다. (O / X)
-8. `TABLES`로 넘긴 internal table의 등급을 FM에서 수정하면 호출한 프로그램에서도 바뀐 등급을 읽을 수 있다. (O / X)
-9. 주 프로그램에 `pa_high`를 선언하면 별도 Function Group의 FM에서도 `pa_high`를 직접 읽을 수 있다. (O / X)
-10. `EXPORTING`에서 `iv_high = pa_high`와 `iv_mid = pa_mid` 두 줄의 순서를 바꿔도 전달되는 값은 같다. (O / X)
+8. 일반 FM 안에서 `TABLES`로 전달받은 internal table을 `REFRESH`하면 호출한 프로그램의 internal table도 비워진다. (O / X)
+9. 서브루틴에서 사용할 수 있는 주 프로그램의 전역변수는 FM에서도 별도의 전달 없이 사용할 수 있다. (O / X)
+10. `CALL FUNCTION`의 `EXPORTING`에서 `iv_num1 = gv_num1`과 `iv_num2 = gv_num2` 두 줄의 순서를 바꿔도 각각 같은 값이 전달된다. (O / X)
 11. `FORM`의 매개변수 `pv_amt`에 타입을 지정하지 않았다. 정수 변수 `lv_total`에 `pv_amt`를 더할 때, 전달한 문자값 `'ABC'`는 자동으로 숫자 0으로 처리된다. (O / X)
-12. `iv_high`와 `iv_mid`가 같으면 마지막 줄이 실행된다. (O / X)
+12. 다음 코드를 실행하면 `B`가 출력된다. (O / X)
 
     ```abap
-    IF iv_high LE iv_mid.
-      ev_result = 'F'.
+    START-OF-SELECTION.
+
+      PERFORM test.
+      WRITE : / 'B'.
+
+    FORM test .
+
+      WRITE : / 'A'.
       RETURN.
-    ENDIF.
-    ev_result = 'T'.
+      WRITE : / 'C'.
+
+    ENDFORM.
     ```
 
 ## 실습 · 품목과 합계에 서로 다른 등급 기준 적용하기
