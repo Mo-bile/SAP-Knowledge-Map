@@ -52,6 +52,7 @@ SAP 개념의 위치와 역할, 서로 연결되는 흐름을 살펴보는 지�
 ### 멘토링 4주차
 
 - [퀴즈](./mentoring/fourth-week/problem.md) — Report 이벤트 순서와 선택 화면의 동작을 예측하고 3주차 전표 조회 코드를 역할별로 나눠 봅니다.
+- [정답 및 해설](./mentoring/fourth-week/answer.md) — 이벤트 실행 순서와 화면 제어 결과를 확인하고 INCLUDE와 서브루틴의 역할을 살펴봅니다.
 
 ### 멘토링 5주차
 

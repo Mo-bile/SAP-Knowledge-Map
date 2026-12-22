@@ -1,10 +1,3 @@
----
-prev: false
-next: false
-head:
-  - [meta, { name: robots, content: noindex }]
----
-
 # 4주차 멘토링 정답 및 해설
 
 선택 화면에서 어떤 조작을 했는지에 따라 실행되는 이벤트와 화면에 표시되는 결과를 비교합니다.
