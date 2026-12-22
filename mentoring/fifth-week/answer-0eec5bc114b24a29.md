@@ -48,14 +48,26 @@ head:
 
 ### 정답 예시
 
-아래 예시의 `zrep_w05_01`을 본인 프로그램명으로 바꿉니다. 주 프로그램의 `REPORT` 아래에는 네 줄을 넣고, 각 INCLUDE에는 해당 소스만 넣습니다.
+#### 주 프로그램 — 실행 순서
+
+주 프로그램의 `REPORT` 아래에 다음 코드를 넣습니다. 예시의 `zrep_w05_01`은 본인 프로그램명으로 바꿉니다.
 
 ```abap
 INCLUDE zrep_w05_01_top.
 INCLUDE zrep_w05_01_s.
-INCLUDE zrep_w05_01_e.
+
+INITIALIZATION.
+  PERFORM set_init_data.
+
+START-OF-SELECTION.
+  PERFORM get_data.
+  PERFORM make_result.
+  PERFORM display_data.
+
 INCLUDE zrep_w05_01_f.
 ```
+
+`_S`에서 정의한 선택 화면이 처음 표시되기 전에 `INITIALIZATION`이 실행됩니다. 이때 `_F`의 `set_init_data`가 기본값을 채웁니다. 사용자가 기준을 바꾸고 실행하면 `START-OF-SELECTION`에서 그 값을 사용합니다.
 
 #### `_TOP` — 전역 데이터
 
@@ -83,20 +95,6 @@ SELECTION-SCREEN BEGIN OF BLOCK pa2 WITH FRAME.
   PARAMETERS : pa_thigh TYPE i,
                pa_tmid  TYPE i.
 SELECTION-SCREEN END OF BLOCK pa2.
-```
-
-#### `_E` — 실행 순서
-
-`_S`에서 정의한 선택 화면이 처음 표시되기 전에 `INITIALIZATION`이 실행됩니다. 이때 `_F`의 `set_init_data`가 기본값을 채웁니다. 사용자가 기준을 바꾸고 실행하면 `START-OF-SELECTION`에서 그 값을 사용합니다.
-
-```abap
-INITIALIZATION.
-  PERFORM set_init_data.
-
-START-OF-SELECTION.
-  PERFORM get_data.
-  PERFORM make_result.
-  PERFORM display_data.
 ```
 
 #### `_F` — 데이터 준비, 판정, 출력
@@ -210,18 +208,13 @@ Function Group 아래에 일반 FM을 만듭니다. Import에 `IV_BUKRS TYPE BUK
 
 ### STEP 2. 프로그램 A — 상세 목록
 
-각 프로그램의 `REPORT` 아래에 해당 코드 전체를 넣습니다.
+프로그램 A와 B는 각각 세 개의 INCLUDE를 사용합니다. 아래 예시의 `zrep_docu_a`와 `zrep_docu_b`를 각 프로그램명으로 바꾸고, 주 프로그램 코드는 `REPORT` 아래에 넣습니다.
+
+#### 주 프로그램
 
 ```abap
-DATA : gt_docu TYPE STANDARD TABLE OF bseg,
-       gv_result TYPE c LENGTH 1,
-       gv_msg TYPE sgtxt.
-
-SELECTION-SCREEN BEGIN OF BLOCK pa1 WITH FRAME.
-  PARAMETERS : pa_bukrs TYPE bkpf-bukrs,
-               pa_gjahr TYPE bkpf-gjahr,
-               pa_belnr TYPE bkpf-belnr.
-SELECTION-SCREEN END OF BLOCK pa1.
+INCLUDE zrep_docu_a_top.
+INCLUDE zrep_docu_a_s.
 
 INITIALIZATION.
   PERFORM set_init_data.
@@ -234,6 +227,30 @@ START-OF-SELECTION.
     WRITE : / gv_msg.
   ENDIF.
 
+INCLUDE zrep_docu_a_f.
+```
+
+#### `_TOP` — 전역 데이터
+
+```abap
+DATA : gt_docu TYPE STANDARD TABLE OF bseg,
+       gv_result TYPE c LENGTH 1,
+       gv_msg TYPE sgtxt.
+```
+
+#### `_S` — 선택 화면
+
+```abap
+SELECTION-SCREEN BEGIN OF BLOCK pa1 WITH FRAME.
+  PARAMETERS : pa_bukrs TYPE bkpf-bukrs,
+               pa_gjahr TYPE bkpf-gjahr,
+               pa_belnr TYPE bkpf-belnr.
+SELECTION-SCREEN END OF BLOCK pa1.
+```
+
+#### `_F` — 초기값 설정, FM 호출, 출력
+
+```abap
 FORM set_init_data .
   pa_bukrs = '1000'.
   pa_gjahr = '2025'.
@@ -263,16 +280,11 @@ ENDFORM.
 
 ### STEP 3. 프로그램 B — 건수와 합계
 
-```abap
-DATA : gt_docu TYPE STANDARD TABLE OF bseg,
-       gv_result TYPE c LENGTH 1,
-       gv_msg TYPE sgtxt.
+#### 주 프로그램
 
-SELECTION-SCREEN BEGIN OF BLOCK pa1 WITH FRAME.
-  PARAMETERS : pa_bukrs TYPE bkpf-bukrs,
-               pa_gjahr TYPE bkpf-gjahr,
-               pa_belnr TYPE bkpf-belnr.
-SELECTION-SCREEN END OF BLOCK pa1.
+```abap
+INCLUDE zrep_docu_b_top.
+INCLUDE zrep_docu_b_s.
 
 INITIALIZATION.
   PERFORM set_init_data.
@@ -285,6 +297,30 @@ START-OF-SELECTION.
     WRITE : / gv_msg.
   ENDIF.
 
+INCLUDE zrep_docu_b_f.
+```
+
+#### `_TOP` — 전역 데이터
+
+```abap
+DATA : gt_docu TYPE STANDARD TABLE OF bseg,
+       gv_result TYPE c LENGTH 1,
+       gv_msg TYPE sgtxt.
+```
+
+#### `_S` — 선택 화면
+
+```abap
+SELECTION-SCREEN BEGIN OF BLOCK pa1 WITH FRAME.
+  PARAMETERS : pa_bukrs TYPE bkpf-bukrs,
+               pa_gjahr TYPE bkpf-gjahr,
+               pa_belnr TYPE bkpf-belnr.
+SELECTION-SCREEN END OF BLOCK pa1.
+```
+
+#### `_F` — 초기값 설정, FM 호출, 출력
+
+```abap
 FORM set_init_data .
   pa_bukrs = '1000'.
   pa_gjahr = '2025'.
