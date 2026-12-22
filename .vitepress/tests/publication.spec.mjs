@@ -26,7 +26,7 @@ test('home introduces learning pages and sidebar ends with the changelog', async
   const links = page.locator('.VPSidebar .VPSidebarItem a[href]')
   await expect(links).toHaveText([
     '01. Comprehensive Map', '02. DDIC Map', '03. ABAP Program Map', '04. Open SQL Map', '05. Screen Map', '06. Modularization Map',
-    '퀴즈', '정답 및 해설', '퀴즈', '정답 및 해설', '퀴즈', '정답 및 해설', '퀴즈'
+    '퀴즈', '정답 및 해설', '퀴즈', '정답 및 해설', '퀴즈', '정답 및 해설', '퀴즈', '퀴즈'
   ])
   const mentoring = page.locator('.VPSidebar .VPSidebarItem.level-1').filter({ hasText: '멘토링 1주차' })
   await expect(mentoring).toHaveCount(1)
