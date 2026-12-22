@@ -29,7 +29,7 @@ head:
 | 9 | **X** | FM은 소속 Function Group의 전역 데이터를 사용한다. 호출자의 화면 값은 `IV_BUKRS`로 전달한다. |
 | 10 | **O** | `CALL FUNCTION`은 이름으로 연결한다. 각 줄의 좌변과 우변이 그대로이므로 연결도 같다. |
 | 11 | **X** | 매개변수에 타입을 지정하지 않아도 덧셈에는 숫자가 필요하다. `lv_total = lv_total + pv_amt.`에서 `'ABC'`를 숫자로 변환할 수 없어 변환 오류가 발생한다. |
-| 12 | **O** | `CLEAR pa_belnr.`로 전표번호만 비웠다. FM은 `iv_belnr`가 초기값이므로 `REFRESH et_docu.` 전에 `RETURN`한다. 호출 프로그램으로 돌아오면 `DESCRIBE TABLE`이 `gt_docu`의 기존 3행을 세므로 `WRITE`는 3을 출력한다. |
+| 12 | **X** | 전표번호가 비어 있으면 `RETURN`으로 FM을 바로 빠져나가므로 `REFRESH`는 실행되지 않는다. |
 
 문제 1에서는 하나의 ABAP 프로그램에서 **판정할 값과 기준**을 바꿔 같은 서브루틴을 호출합니다. 문제 2에서는 두 개의 ABAP 프로그램이 **같은 품목 목록**을 받아 각자 필요한 형태로 표시합니다.
 
@@ -344,8 +344,8 @@ FORM display_summary .
          lv_count TYPE i,
          lv_total TYPE p LENGTH 16 DECIMALS 2.
 
-  DESCRIBE TABLE gt_docu LINES lv_count.
   LOOP AT gt_docu INTO ls_docu.
+    lv_count = lv_count + 1.
     lv_total = lv_total + ls_docu-dmbtr.
   ENDLOOP.
   WRITE : / '품목 수', lv_count,
