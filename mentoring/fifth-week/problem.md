@@ -11,7 +11,7 @@
 1. 하나의 ABAP 프로그램에서 `_F` INCLUDE에 정의한 `FORM`은 `_TOP`에 선언한 전역변수를 직접 읽을 수 있다. (O / X)
 2. `PERFORM`은 호출부의 변수명과 `FORM`의 매개변수명이 같은 것끼리 연결한다. (O / X)
 3. `FORM test USING pv_amt.`에서 `pv_amt`에 대입해도 호출자가 넘긴 숫자 변수의 값은 보존된다. (O / X)
-4. 타입을 생략한 `FORM` 매개변수는 호출할 때 실제 인자의 타입 속성을 이어받는다. (O / X)
+4. `FORM`의 매개변수에 타입을 지정하지 않으면 호출할 때 넘긴 변수의 타입을 따른다. (O / X)
 5. FM의 Import 탭에 정의한 회사코드에 값을 넘기려면 호출부의 `EXPORTING`에 적는다. (O / X)
 6. FM이 예외 없이 끝나면 조회한 전표 품목이 한 건 이상임을 보장한다. (O / X)
 
@@ -96,9 +96,10 @@ FORM make_result .
 ENDFORM.
 
 FORM display_data .
-  cl_demo_output=>write( gt_item ).
-  cl_demo_output=>write( gv_total ).
-  cl_demo_output=>display( gv_grade ).
+  LOOP AT gt_item INTO gs_item.
+    WRITE : / gs_item-buzei, gs_item-dmbtr, gs_item-grade.
+  ENDLOOP.
+  WRITE : / 'TOTAL', gv_total, gv_grade.
 ENDFORM.
 ```
 
@@ -135,7 +136,7 @@ ENDFORM.
 
 ## 문제 2. 두 개의 ABAP 프로그램에서 한 전표의 차변 품목 조회하기
 
-프로그램 A는 품목을 한 줄씩, 프로그램 B는 건수와 합계만 표시합니다. 두 화면에서 차변의 정의가 달라지지 않도록 조회 조건과 입력 검증을 한 곳에서 관리하세요. 두 프로그램 모두 통화별 표시 변환 없이 `BSEG-DMBTR`에 저장된 수치로 금액을 비교합니다.
+프로그램 A는 품목을 한 줄씩, 프로그램 B는 건수와 합계만 표시합니다. 두 화면에서 차변의 정의가 달라지지 않도록 조회 조건과 입력 검증을 한 곳에서 관리하세요. 프로그램 A에 표시된 차변 금액을 더해 프로그램 B의 합계와 비교하세요.
 
 ### STEP 1. 공통 조회 기능 만들기
 
@@ -146,7 +147,7 @@ ENDFORM.
 | Import | `IV_BUKRS` | `BUKRS` | 회사코드 |
 | Import | `IV_GJAHR` | `GJAHR` | 회계연도 |
 | Import | `IV_BELNR` | `BELNR_D` | 전표번호 |
-| Export | `EV_RESULT` | `CHAR1` | 성공 T, 실패 F |
+| Export | `EV_RESULT` | `ZESUBRC` | 성공 T, 실패 F |
 | Export | `EV_MSG` | `SGTXT` | 처리 결과 설명 |
 | Tables | `ET_DOCU` | `BSEG` | 차변 품목 목록 |
 
@@ -164,7 +165,7 @@ ENDFORM.
 
 ```abap
 DATA : gt_docu TYPE STANDARD TABLE OF bseg,
-       gv_result TYPE c LENGTH 1,
+       gv_result TYPE zesubrc,
        gv_msg TYPE sgtxt.
 
 SELECTION-SCREEN BEGIN OF BLOCK pa1 WITH FRAME.
