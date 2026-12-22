@@ -104,6 +104,7 @@ const config = withMermaid(defineConfig({
       'mentoring/second-week/solution.md': '2주차 디버깅 해설 & 퀴즈 정답',
       'mentoring/third-week/problem.md': '멘토링 3주차 퀴즈',
       'mentoring/third-week/answer.md': '멘토링 3주차 정답 및 해설',
+      'mentoring/fifth-week/problem.md': '멘토링 5주차 퀴즈',
       'mentoring/fourth-week/problem.md': '멘토링 4주차 퀴즈',
       'mentoring/fourth-week/answer.md': '멘토링 4주차 정답 및 해설'
     }[pageData.filePath]
@@ -158,6 +159,9 @@ const config = withMermaid(defineConfig({
         ] },
         { text: '멘토링 4주차', collapsed: false, items: [
           { text: '퀴즈', link: '/mentoring/fourth-week/problem' }
+        ] },
+        { text: '멘토링 5주차', collapsed: false, items: [
+          { text: '퀴즈', link: '/mentoring/fifth-week/problem' }
         ] }
       ] }
     ],
