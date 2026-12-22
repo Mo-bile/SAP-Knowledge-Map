@@ -4,7 +4,7 @@
 
 ## O/X 퀴즈
 
-1차 답을 기록한 뒤 2차를 풉니다. X로 판단한 문장은 틀린 부분을 고쳐 씁니다. FM은 Function Module을 뜻합니다.
+1차와 2차 문항을 모두 풉니다. X로 판단한 문장은 틀린 부분을 고쳐 씁니다. FM은 Function Module을 뜻합니다.
 
 ### 1차 · 개념 확인
 
@@ -12,45 +12,51 @@
 2. `PERFORM`은 호출부의 변수명과 `FORM`의 매개변수명이 같은 것끼리 연결한다. (O / X)
 3. `FORM test USING pv_amt.`에서 `pv_amt`에 대입해도 호출자가 넘긴 숫자 변수의 값은 보존된다. (O / X)
 4. `FORM`의 매개변수에 타입을 지정하지 않으면 호출할 때 넘긴 변수의 타입을 따른다. (O / X)
-5. FM의 Import 탭에 정의한 회사코드에 값을 넘기려면 호출부의 `EXPORTING`에 적는다. (O / X)
-6. FM이 예외 없이 끝나면 조회한 전표 품목이 한 건 이상임을 보장한다. (O / X)
+5. FM의 Import 탭에 정의한 `IV_HIGH`에 값을 넘기려면 호출부의 `EXPORTING`에 적는다. (O / X)
+6. FM이 `RETURN`까지 오류 없이 실행되면 `EV_RESULT`는 자동으로 `'T'`가 된다. (O / X)
 
 ### 2차 · 실행 상황 판단
 
 7. FM의 Export 탭에 `EV_MSG`를 정의했다면 호출부도 `EXPORTING ev_msg = gv_msg`로 메시지를 받는다. (O / X)
-8. `TYPE c LENGTH 4`인 변수를 `CHANGING VALUE(pv_grade)`로 전달했다. 서브루틴이 마지막으로 `pv_grade = 'HIGH'.`를 실행하고 정상 종료하면 호출자의 변수에 `'HIGH'`가 남는다. (O / X)
-9. 프로그램 A가 `pa_bukrs`를 선언했으므로 별도 Function Group의 FM에서도 그 이름만 적으면 A의 입력값을 읽을 수 있다. (O / X)
-10. 같은 FM의 `EXPORTING` 안에서 `iv_bukrs = pa_bukrs`와 `iv_gjahr = pa_gjahr` 두 줄의 위치만 맞바꿔도 각각 같은 값이 전달된다. (O / X)
+8. `TABLES`로 넘긴 internal table의 등급을 FM에서 수정하면 호출한 프로그램에서도 바뀐 등급을 읽을 수 있다. (O / X)
+9. 주 프로그램에 `pa_high`를 선언하면 별도 Function Group의 FM에서도 `pa_high`를 직접 읽을 수 있다. (O / X)
+10. `EXPORTING`에서 `iv_high = pa_high`와 `iv_mid = pa_mid` 두 줄의 순서를 바꿔도 전달되는 값은 같다. (O / X)
 11. `FORM`의 매개변수 `pv_amt`에 타입을 지정하지 않았다. 정수 변수 `lv_total`에 `pv_amt`를 더할 때, 전달한 문자값 `'ABC'`는 자동으로 숫자 0으로 처리된다. (O / X)
-12. 전표번호(`iv_belnr`)가 비어 있으면 아래 FM에서 `REFRESH`가 실행된다. (O / X)
+12. `iv_high`와 `iv_mid`가 같으면 마지막 줄이 실행된다. (O / X)
 
     ```abap
-    IF iv_belnr IS INITIAL.
+    IF iv_high LE iv_mid.
+      ev_result = 'F'.
       RETURN.
     ENDIF.
-    REFRESH et_docu.
+    ev_result = 'T'.
     ```
 
-## 실습 진행 방법
+## 실습 · 품목과 합계에 서로 다른 등급 기준 적용하기
 
-두 문제는 독립적으로 풉니다. 각 프로그램의 `REPORT` 아래에 제공 코드를 넣고, 문제 1의 STEP 1에 따라 프로그램마다 세 개의 INCLUDE로 나눕니다. 문제 1의 기준 변경 전후 결과와 문제 2의 두 프로그램 실행 결과를 함께 제출하세요.
+회계팀은 전표의 각 품목과 전체 합계에 등급을 표시하려고 합니다. 품목과 합계는 등급을 매기는 방법이 같지만 기준 금액은 다릅니다. 기준을 바꿀 때마다 프로그램을 고치지 않도록 선택 화면에서 네 값을 입력받으세요.
 
-## 문제 1. 하나의 ABAP 프로그램에서 품목과 합계의 등급 판정하기
+하나의 ABAP 프로그램에서 실습합니다. 등급 판정은 처음부터 일반 FM 하나에 작성합니다. 프로그램의 서브루틴이 FM을 호출하고 결과를 화면에 표시합니다. 전표 조회 없이 아래의 연습용 정수 금액을 사용합니다.
 
-전표 상세 화면에 품목별 등급과 합계 등급을 함께 표시하세요. 같은 조건으로 결과를 비교할 수 있도록 차변 품목 세 건을 제공합니다. 이 문제의 연습용 금액과 등급 기준은 모두 정수로 입력합니다.
+### STEP 1. 품목을 담을 구조와 프로그램 준비
 
-### 제공 코드
+프로그램과 FM이 함께 사용할 구조를 ABAP Dictionary에 만들어 활성화하세요. `ZS_W05_GRADE`는 예시 이름입니다. 개인별 이름을 사용하면 제공 코드와 FM에도 같은 이름을 적용하세요.
+
+| 필드 | 타입 | 내용 |
+| --- | --- | --- |
+| `BUZEI` | NUMC 3 | 품목번호 |
+| `DMBTR` | INT4 | 연습용 금액 |
+| `GRADE` | CHAR 4 | 등급 |
+
+아래 코드를 `REPORT` 아래에 넣고 `_TOP`, `_S`, `_F` 세 개의 INCLUDE로 나누세요. 주 프로그램에는 INCLUDE와 이벤트별 호출 흐름을 둡니다. 선택 화면의 기본값과 품목 세 건을 먼저 확인하세요.
 
 ```abap
-DATA : BEGIN OF gs_item,
-         buzei TYPE bseg-buzei,
-         dmbtr TYPE i,
-         grade TYPE c LENGTH 4,
-       END OF gs_item,
-       gt_item LIKE TABLE OF gs_item.
-
-DATA : gv_total TYPE i,
-       gv_grade TYPE c LENGTH 4.
+DATA : gt_item   TYPE STANDARD TABLE OF zs_w05_grade,
+       gt_total  TYPE STANDARD TABLE OF zs_w05_grade,
+       gs_item   TYPE zs_w05_grade,
+       gs_total  TYPE zs_w05_grade,
+       gv_result TYPE zesubrc,
+       gv_msg    TYPE sgtxt.
 
 SELECTION-SCREEN BEGIN OF BLOCK pa1 WITH FRAME.
   PARAMETERS : pa_high TYPE i,
@@ -92,133 +98,104 @@ FORM get_data .
 ENDFORM.
 
 FORM make_result .
-  " 품목별 등급과 전체 합계를 계산합니다.
+  " STEP 3과 STEP 4에서 완성합니다.
 ENDFORM.
 
 FORM display_data .
   LOOP AT gt_item INTO gs_item.
     WRITE : / gs_item-buzei, gs_item-dmbtr, gs_item-grade.
   ENDLOOP.
-  WRITE : / 'TOTAL', gv_total, gv_grade.
+  " STEP 4에서 합계 출력을 추가합니다.
 ENDFORM.
 ```
 
-### STEP 1. 세 개의 `INCLUDE`로 실행 흐름 정리
-
-전역 데이터는 `_TOP`, 선택 화면은 `_S`, 서브루틴 정의는 `_F`에 옮깁니다. 주 프로그램에는 `_TOP`과 `_S`를 먼저 포함하고, `INITIALIZATION`과 `START-OF-SELECTION`에서 `PERFORM`으로 처리 순서를 지정한 뒤 `_F`를 포함합니다.
-
-선택 화면에 네 기준값이 채워지는지, 실행하면 세 품목이 한 번씩 표시되는지 확인합니다.
-
-### STEP 2. 품목별 등급 표시
-
-품목 금액이 `pa_high` 이상이면 HIGH, 그보다 작고 `pa_mid` 이상이면 MID, 나머지는 LOW입니다. 등급 판정은 별도 서브루틴으로 만들고 결과를 각 행의 `grade`에 반영합니다. 기준은 항상 HIGH가 MID보다 크게 입력합니다.
-
-### STEP 3. 합계에도 같은 판정 규칙 적용
-
-회계팀이 합계 등급을 요청했습니다. 전체 금액은 `gv_total`, 등급은 `gv_grade`에 담습니다. 합계에는 `pa_thigh`와 `pa_tmid`를 적용합니다.
-
-- STEP 2의 판정 서브루틴을 다시 호출합니다. 판정 조건은 프로그램 전체에 한 벌만 둡니다.
-- 판정 서브루틴 안에서는 전역 데이터와 선택 화면 필드를 직접 읽지 않습니다. 어떤 값을 받고 무엇을 돌려줄지 직접 정합니다.
-- 먼저 기본값으로 실행하고, 다음에는 **합계 HIGH 기준만 5,200,000**으로 바꿉니다. 어느 등급이 바뀌어야 할까요?
-
-### 자가 검증
-
-- [ ] 첫 품목처럼 금액이 HIGH 기준과 같을 때도 HIGH가 되는가?
-- [ ] 세 행의 합계가 5,200,000이고 마지막 품목과 합계의 등급이 서로 다른가?
-- [ ] 합계 기준을 바꿔도 각 품목의 등급은 유지되는가?
-
 <details>
-<summary>힌트 · 마지막 품목과 합계가 같은 등급이라면</summary>
+<summary>힌트 · 어디까지 옮겨야 할까요?</summary>
 
-반복이 끝난 뒤 work area에 남은 금액과 합계 변수를 비교하세요. 판정 서브루틴에서 실제로 읽은 값은 어느 쪽인가요? `PERFORM`에 전달한 값의 순서도 확인하세요.
+`DATA`는 `_TOP`, 선택 화면은 `_S`, `FORM`부터 `ENDFORM`까지는 `_F`에 둡니다. 주 프로그램의 `INITIALIZATION`에서 `set_init_data`를 호출하세요. 첫 실행에서는 등급이 비어 있어도 됩니다.
 
 </details>
 
-## 문제 2. 두 개의 ABAP 프로그램에서 한 전표의 차변 품목 조회하기
+### STEP 2. 금액 등급을 판정하는 FM 만들기
 
-프로그램 A는 품목을 한 줄씩, 프로그램 B는 건수와 합계만 표시합니다. 두 화면에서 차변의 정의가 달라지지 않도록 조회 조건과 입력 검증을 한 곳에서 관리하세요. 프로그램 A에 표시된 차변 금액을 더해 프로그램 B의 합계와 비교하세요.
+Function Group에 아래 인터페이스로 일반 FM을 만들고 활성화하세요. 프로그램이 보낸 internal table의 모든 행에 등급을 채워 돌려줍니다. 품목번호와 금액, 행 수는 그대로 유지하세요.
 
-### STEP 1. 공통 조회 기능 만들기
-
-본인 실습용 Function Group에 일반 Function Module을 만듭니다.
-
-| 인터페이스 탭 | 이름 | 타입 또는 참조 구조 | 의미 |
+| 구분 | 이름 | 타입 | 용도 |
 | --- | --- | --- | --- |
-| Import | `IV_BUKRS` | `BUKRS` | 회사코드 |
-| Import | `IV_GJAHR` | `GJAHR` | 회계연도 |
-| Import | `IV_BELNR` | `BELNR_D` | 전표번호 |
-| Export | `EV_RESULT` | `ZESUBRC` | 성공 T, 실패 F |
-| Export | `EV_MSG` | `SGTXT` | 처리 결과 설명 |
-| Tables | `ET_DOCU` | `BSEG` | 차변 품목 목록 |
+| Import | `IV_HIGH` | `INT4` | HIGH 기준 |
+| Import | `IV_MID` | `INT4` | MID 기준 |
+| Export | `EV_RESULT` | `ZESUBRC` | 성공 `'T'`, 실패 `'F'` |
+| Export | `EV_MSG` | `SGTXT` | 처리 메시지 |
+| Tables | `CT_ITEM` | `STRUCTURE ZS_W05_GRADE` | 금액을 받아 같은 행에 등급을 채움 |
 
-세 입력값은 모두 호출할 때 전달합니다. 값이 초기값인 경우도 FM 안에서 처리하세요. 회사코드, 회계연도, 전표번호로 `BSEG`를 조회하고 `SHKZG = 'S'`인 품목만 품목번호순으로 반환합니다. 이번 출력에는 헤더 필드가 필요하지 않습니다.
-
-| 상황 | 결과 | 메시지에 담을 내용 | 반환 행 |
-| --- | :---: | --- | --- |
-| 입력값 하나 이상 누락 | F | 필수값 누락 | 0건 |
-| 조건에 맞는 차변 품목 없음 | F | 조회 결과 없음 | 0건 |
-| 차변 품목 있음 | T | 조회 성공 | 해당 품목 전체 |
-
-### STEP 2. 프로그램 A에서 상세 목록 출력
-
-아래 코드를 두 프로그램에 각각 사용합니다. FM과 Function Group을 활성화한 뒤 `_F`에 FM 호출용 서브루틴을 작성하고, 주 프로그램의 `START-OF-SELECTION`에서 `PERFORM`으로 호출합니다. 성공하면 품목번호, 계정, 현지통화 금액을 출력하고, 실패하면 받은 메시지만 표시합니다.
-
-```abap
-DATA : gt_docu TYPE STANDARD TABLE OF bseg,
-       gv_result TYPE zesubrc,
-       gv_msg TYPE sgtxt.
-
-SELECTION-SCREEN BEGIN OF BLOCK pa1 WITH FRAME.
-  PARAMETERS : pa_bukrs TYPE bkpf-bukrs,
-               pa_gjahr TYPE bkpf-gjahr,
-               pa_belnr TYPE bkpf-belnr.
-SELECTION-SCREEN END OF BLOCK pa1.
-
-INITIALIZATION.
-  PERFORM set_init_data.
-
-START-OF-SELECTION.
-  " 여기에 각 프로그램의 조회 및 출력 흐름을 작성합니다.
-
-FORM set_init_data .
-  pa_bukrs = '1000'.
-  pa_gjahr = '2025'.
-ENDFORM.
-```
-
-### STEP 3. 프로그램 B에서 합계 출력
-
-새 프로그램에 STEP 2의 공통 코드를 넣고 `_F`에 다음 출력 서브루틴을 추가합니다. 주 프로그램의 `START-OF-SELECTION`에서 같은 FM을 사용하는 조회 서브루틴을 호출하고 성공할 때만 `display_summary`를 호출합니다. 실패하면 프로그램 A와 같이 FM이 반환한 메시지만 표시합니다. 조회 SQL은 FM에만 작성합니다.
-
-```abap
-FORM display_summary .
-  DATA : ls_docu TYPE bseg,
-         lv_count TYPE i,
-         lv_total TYPE p LENGTH 16 DECIMALS 2.
-
-  LOOP AT gt_docu INTO ls_docu.
-    lv_count = lv_count + 1.
-    lv_total = lv_total + ls_docu-dmbtr.
-  ENDLOOP.
-  WRITE : / '품목 수', lv_count,
-          / '차변 합계', lv_total.
-ENDFORM.
-```
-
-### 자가 검증
-
-- [ ] 실습 시스템에서 차변 품목이 있는 전표를 골라 두 프로그램에 같은 키를 입력했는가?
-- [ ] A의 행 수와 금액을 직접 더한 값이 B의 건수와 합계에 일치하는가?
-- [ ] 전표번호를 비운 경우와 존재하지 않는 키를 입력한 경우에 서로 다른 메시지가 나오는가?
-- [ ] 조회 성공 직후 같은 internal table을 사용해 전표번호를 비우고 다시 호출하면 이전 행이 모두 사라지는가?
+- HIGH 기준이 MID 기준 이하이거나 금액이 음수인 행이 하나라도 있으면 `'F'`와 원인을 돌려주세요. 이때 어느 행의 등급도 바꾸지 않습니다.
+- 금액이 HIGH 기준 이상이면 HIGH, 그보다 작고 MID 기준 이상이면 MID, 나머지는 LOW입니다.
+- 판정이 끝나면 `'T'`와 성공 메시지를 돌려주세요. FM 안에서는 화면에 출력하지 않습니다.
 
 <details>
-<summary>힌트 · 두 번째 호출에서 이전 품목이 보인다면</summary>
+<summary>힌트 · 마지막 행의 금액이 음수라면?</summary>
 
-같은 프로그램 실행 중에 FM을 두 번 호출해 보세요. 두 번째 호출에서 입력 검증으로 바로 빠져나간다면 internal table을 비우는 문장까지 도달하는지 확인합니다.
+앞의 두 행을 먼저 수정하면 실패 시 일부 등급만 남습니다. 첫 번째 `LOOP`에서 금액을 모두 확인하고, 두 번째 `LOOP`에서 등급을 채워 보세요. work area의 등급을 바꾼 뒤 `MODIFY ... TRANSPORTING grade`로 해당 행에 반영합니다.
+
+</details>
+
+### STEP 3. 품목 세 건을 한 번에 판정하기
+
+`_F`에 `FORM get_grade`를 작성하세요. `TABLES`로 internal table 하나를, `USING`으로 두 기준을 받아 FM을 호출합니다. `make_result`에서 `gt_item`과 품목 기준을 넘기세요. 세 품목을 판정하는 동안 FM은 한 번만 호출합니다.
+
+실패하면 받은 메시지만 표시하고 이후 처리를 중단하세요. 기본값에서 품목 세 건의 등급이 표시되면 다음 단계로 넘어갑니다.
+
+<details>
+<summary>힌트 · 세 행을 넘기려면 어디에서 호출할까요?</summary>
+
+FM 안에 이미 `LOOP`가 있습니다. 호출할 때는 한 행을 담는 `gs_item`과 전체 행을 담는 `gt_item` 중 어느 쪽이 필요할까요?
+
+```abap
+FORM get_grade TABLES pt_item STRUCTURE zs_w05_grade
+               USING  pv_high pv_mid.
+  " 두 기준은 EXPORTING, 결과와 메시지는 IMPORTING
+  " 등급을 채울 internal table은 TABLES
+ENDFORM.
+```
+
+</details>
+
+### STEP 4. 합계 한 건에도 같은 FM 사용하기
+
+회계팀이 합계에도 등급을 요청했습니다. `gt_item`의 금액을 더해 `gt_total`에 한 행만 넣으세요. 같은 `get_grade`를 다시 호출하되 이번에는 합계 기준을 넘깁니다. 등급 판정식과 `CALL FUNCTION`은 각각 한 곳에만 작성하세요.
+
+품목 아래에 `TOTAL`, 합계 금액, 합계 등급을 표시합니다. 합계 판정에 실패해도 메시지만 출력하세요.
+
+<details>
+<summary>힌트 · 합계가 한 개여도 같은 방식으로 넘길 수 있을까요?</summary>
+
+`LOOP` 안에서는 `gs_total-dmbtr`에 금액을 더합니다. `APPEND`를 반복문 안에 두면 합계가 몇 행 생길까요? 합계 한 행을 넘긴 뒤에는 FM이 수정한 `gt_total`에서 등급을 읽으세요.
+
+| 전달할 값 | 첫 호출 | 두 번째 호출 |
+| --- | --- | --- |
+| internal table | `gt_item` | `gt_total` |
+| HIGH 기준 | `pa_high` | `pa_thigh` |
+| MID 기준 | `pa_mid` | `pa_tmid` |
+
+</details>
+
+### STEP 5. 기준을 바꾸고 결과 확인하기
+
+매번 기본값에서 시작합니다. 아래 세 경우를 실행해 결과를 확인하세요.
+
+| 실행 | 변경할 값 | 확인할 내용 |
+| --- | --- | --- |
+| 1 | 기본값 유지 | 첫 품목은 HIGH 기준과 같습니다. 등급과 합계 금액을 확인하세요. |
+| 2 | `pa_thigh`만 5,200,000 | 어떤 행의 등급만 바뀌나요? |
+| 3 | `pa_thigh`를 `pa_tmid`와 같은 5,000,000으로 변경 | 품목 판정이 성공해도 오류 메시지만 보이나요? |
+
+<details>
+<summary>힌트 · 합계 기준을 바꿨는데 품목 등급도 달라진다면?</summary>
+
+두 `PERFORM`에서 넘긴 기준의 순서를 비교하세요. `get_grade` 안에서 선택 화면 변수를 직접 읽고 있지는 않은지도 확인하세요.
 
 </details>
 
 ### 마무리 질문
 
-품목 등급 기준이 바뀔 때와 두 화면의 조회 조건이 바뀔 때 각각 어느 소스를 수정하겠습니까? 해당 소스가 속한 프로그램이나 그룹을 찾아 이유를 한 문장씩 적어 보세요.
+합계에 포함할 품목을 바꿀 때와 HIGH 판정식을 바꿀 때 각각 어느 소스를 수정할까요? 그 이유를 한 줄씩 적으세요.

@@ -56,4 +56,4 @@ SAP 개념의 위치와 역할, 서로 연결되는 흐름을 살펴보는 지�
 
 ### 멘토링 5주차
 
-- [퀴즈](./mentoring/fifth-week/problem.md) — O/X 12문항을 풀고 서브루틴으로 금액 등급을 판정한 뒤 두 프로그램에서 같은 Function Module로 전표를 조회합니다.
+- [퀴즈](./mentoring/fifth-week/problem.md) — O/X 12문항을 풀고 서브루틴에서 같은 Function Module을 두 번 호출해 품목과 합계의 등급을 판정합니다.
