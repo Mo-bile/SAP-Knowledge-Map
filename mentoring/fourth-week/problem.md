@@ -122,9 +122,9 @@ START-OF-SELECTION.
 
 ## 문제 4. `INCLUDE`와 `FORM / PERFORM`으로 프로그램 나누기
 
-[3주차 문제 1](../third-week/problem.md)의 전표 품목 조회 코드에 아래 구분을 적용해 보세요. [03. ABAP Program Map](../../maps/03.ABAP%20program.md)의 명명 관례에 따라 `_TOP`, `_S`, `_E`, `_F`를 한 번씩 사용합니다.
+[3주차 문제 1](../third-week/problem.md)의 전표 품목 조회 코드를 주 프로그램과 세 개의 INCLUDE로 나눠 보세요. [03. ABAP Program Map](../../maps/03.ABAP%20program.md)을 참고해 ①~④에 **주 프로그램**, `_TOP`, `_S`, `_F`를 한 번씩 적어 보세요.
 
-| 코드 구역 | 역할 | INCLUDE 접미사 |
+| 코드 구역 | 역할 | 작성 위치 |
 | --- | --- | :---: |
 | `TABLES`, `DATA` (`gs_detail`, `gt_detail`) | 전역 데이터 선언 | ① |
 | `SELECTION-SCREEN BEGIN OF BLOCK ...` | 조회 조건 입력 필드 정의 | ② |

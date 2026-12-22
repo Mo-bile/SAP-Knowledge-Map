@@ -82,27 +82,32 @@ AT SELECTION-SCREEN.
 
 ### 정답
 
-| 코드 구역 | INCLUDE 접미사 | 역할 |
+| 코드 구역 | 작성 위치 | 역할 |
 | --- | :---: | --- |
 | ① `TABLES`, `DATA` | `_TOP` | `gs_detail`, `gt_detail` 등 전역 데이터 선언 |
 | ② `SELECTION-SCREEN` 블록 | `_S` | 회사코드, 회계연도, 전표번호 입력 조건 정의 |
-| ③ `START-OF-SELECTION` | `_E` | `PERFORM`으로 조회, 후처리, 출력 순서 지정 |
+| ③ `START-OF-SELECTION` | 주 프로그램 | `PERFORM`으로 조회, 후처리, 출력 순서 지정 |
 | ④ `LOOP`과 차변·대변 구분, 금액 등급 판정 | `_F` | `FORM ... ENDFORM`으로 세부 처리 정의 |
 
 ### 구조 예시
 
-3주차 문제 1의 전역 선언과 선택 화면을 각각 `_TOP`과 `_S`에 둔 뒤 아래처럼 나눌 수 있습니다. 조회와 후처리 코드는 주석으로 줄여 표시했습니다.
-
-`_E`에서 처리 순서를 지정합니다.
+주 프로그램에 `START-OF-SELECTION`을 직접 작성하고, `PERFORM`으로 조회·후처리·출력 순서를 지정합니다. 아래는 주 프로그램 이름이 `zrep_docu`인 경우의 예시입니다.
 
 ```abap
+REPORT zrep_docu.
+
+INCLUDE zrep_docu_top.
+INCLUDE zrep_docu_s.
+
 START-OF-SELECTION.
   PERFORM get_data.
   PERFORM process_data.
   PERFORM display_data.
+
+INCLUDE zrep_docu_f.
 ```
 
-`_F`에서 각 Subroutine을 정의합니다.
+`_F`에서 각 Subroutine을 정의합니다. 조회와 후처리 코드는 주석으로 줄여 표시했습니다.
 
 ```abap
 FORM get_data.
@@ -120,6 +125,6 @@ ENDFORM.
 
 ### 핵심 해설
 
-1. `INCLUDE`는 프로그램을 생성할 때 해당 위치에 별도의 소스를 포함합니다. `_TOP`, `_S`, `_E`, `_F`는 이 실습에서 역할을 구분하기 위해 사용하는 명명 관례입니다.
+1. `INCLUDE`는 프로그램을 생성할 때 해당 위치에 별도의 소스를 포함합니다. 이 실습에서는 전역 선언을 `_TOP`, 선택 화면을 `_S`, 서브루틴을 `_F`에 둡니다.
 2. `PERFORM`은 `FORM ... ENDFORM`으로 정의한 Subroutine을 호출합니다. 처리가 끝나면 호출한 위치로 돌아와 다음 문장을 실행합니다.
 3. **변수의 범위.** Subroutine 내부에서 선언한 지역 변수는 해당 Subroutine에서만 사용할 수 있습니다. 같은 프로그램의 전역 데이터에도 접근할 수 있으므로 `display_data`에서 `_TOP`에 선언한 `gt_detail`을 바로 출력할 수 있습니다.
