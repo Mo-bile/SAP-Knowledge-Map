@@ -21,10 +21,10 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   for (const pair of ['SCR_GATE_LOGIC', 'LOGIC_SCR_GATE', 'LOGIC_SQL_GATE', 'ELEM_SCR_GATE', 'ITAB_SCR_GATE', 'ELEM_SQL_GATE', 'WA_SQL_GATE', 'ITAB_SQL_GATE', 'ITAB_LOGIC', 'WA_LOGIC']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(1)
   }
-  for (const pair of ['STEP2_SQL_LAYER', 'STEP2_SQL_GATE']) {
+  for (const pair of ['ELEM_MOD_GATE', 'WA_MOD_GATE', 'ITAB_MOD_GATE', 'STEP2_SQL_LAYER', 'STEP2_SQL_GATE']) {
     await expect(diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)).toHaveCount(0)
   }
-  for (const pair of ['ITAB_ELEM', 'WA_SQL_GATE', 'ITAB_SQL_GATE']) {
+  for (const pair of ['LOGIC_MOD_GATE', 'ITAB_ELEM', 'WA_SQL_GATE', 'ITAB_SQL_GATE']) {
     const bidirectionalLink = diagram.locator(`.flowchart-link[id*="-L_${pair}_"]`)
     await expect(bidirectionalLink).toHaveAttribute('marker-start', /pointStart/)
     await expect(bidirectionalLink).toHaveAttribute('marker-end', /pointEnd/)
@@ -39,7 +39,7 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
   await expect(executionLink).toHaveAttribute('marker-end', /pointEnd/)
   const layout = await diagram.locator('svg').evaluate(svg => {
     const group = svg.querySelector('.cluster[id$="-STEP3"]')
-    const roles = [...svg.querySelectorAll('.node')].filter(node => /-flowchart-(SCR_GATE|LOGIC|SQL_GATE)-/.test(node.id))
+    const roles = [...svg.querySelectorAll('.node')].filter(node => /-flowchart-(SCR_GATE|LOGIC|SQL_GATE|MOD_GATE)-/.test(node.id))
     const bounds = group.getBoundingClientRect()
     const roleBounds = roles.map(node => node.getBoundingClientRect())
     const observer = svg.querySelector('.node[id*="-flowchart-DEBUG-"]').getBoundingClientRect()
@@ -74,7 +74,8 @@ test('ABAP runtime and state observation stay compact', async ({ page }) => {
       roleHeight: Math.max(...roleBounds.map(rect => rect.height))
     }
   })
-  expect(layout.roleCount).toBe(3)
+  expect(layout.roleCount).toBe(4)
+  await expect(diagram).toContainText('4가지 역할')
   expect(layout.memoryObjectsContained).toBe(true)
   expect(layout.overlappingLabels).toBe(0)
   expect(layout.labelNodeOverlaps).toBe(0)

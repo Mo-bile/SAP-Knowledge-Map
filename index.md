@@ -19,7 +19,7 @@ SAP 개념의 위치와 역할, 서로 연결되는 흐름을 살펴보는 지�
 
 ## [ABAP Program Map](./maps/03.ABAP%20program.md)
 
-**실행 로직 및 메모리 흐름.** 데이터 타입을 참조해 메모리 객체를 만들고, Work Area와 Internal Table을 가공하는 과정과 Report 이벤트 순서을 살펴봅니다.
+**실행 로직 및 메모리 흐름.** 데이터 타입을 참조해 메모리 객체를 만들고, Work Area와 Internal Table을 가공하는 과정과 재사용 모듈 호출, Report 이벤트 순서를 살펴봅니다.
 
 ## [Open SQL Map](./maps/04.Open%20SQL.md)
 
@@ -27,7 +27,11 @@ SAP 개념의 위치와 역할, 서로 연결되는 흐름을 살펴보는 지�
 
 ## [Screen Map](./maps/05.Screen.md)
 
-**선택 화면과 사용자 입력.** 화면 속성을 바꾸고 입력을 검증한 뒤 본 로직으로 넘어가는 과정을 살펴봅니다.
+**화면과 사용자 입력.** Report의 선택 화면과 Module Pool의 일반 Dynpro에서 입력 검증 이후 흐름이 어떻게 달라지는지 비교합니다.
+
+## [Modularization Map](./maps/06.Modularization.md)
+
+**로직 재사용과 데이터 전달.** 서브루틴이 원본 값을 바꾸는 시점과 Function Module이 업무 결과와 예외를 돌려주는 방식을 살펴봅니다.
 
 ## 학습 자료
 

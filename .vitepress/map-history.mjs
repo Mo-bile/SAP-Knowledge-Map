@@ -18,6 +18,11 @@ const reportAndScreen = '2026.12.12~13 · Report와 선택 화면 흐름 개선 
 // Keep intermediate snapshots routable for previously shared links.
 export const snapshots = [
   {
+    folder: 'history/2026-12-21/',
+    label: '2026.12.21 · 일반 Dynpro와 모듈화 지도 추가 전',
+    maps: screenMapSet
+  },
+  {
     folder: 'history/2026-12-13/',
     label: reportAndScreen,
     menuMapIds: ['screen'],

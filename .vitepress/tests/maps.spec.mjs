@@ -5,8 +5,28 @@ const maps = [
   ['02.DDIC.html', 'DDIC Map', 'Domain', '02. DDIC Map'],
   ['03.ABAP%20program.html', 'ABAP Program Map', 'Internal Table', '03. ABAP Program Map'],
   ['04.Open%20SQL.html', 'Open SQL Map', 'Table Buffer', '04. Open SQL Map'],
-  ['05.Screen.html', 'Screen Map', 'MODIFY SCREEN', '05. Screen Map']
+  ['05.Screen.html', 'Screen Map', 'MODIFY SCREEN', '05. Screen Map'],
+  ['06.Modularization.html', 'Modularization Map', 'PERFORM', '06. Modularization Map']
 ]
+
+test('Dynpro delegates commands and the FM separates results from exceptions', async ({ page }) => {
+  const graphs = page.locator('.mermaid svg')
+  const detail = graphs.nth(1)
+  const node = id => detail.locator(`.node[id*="-flowchart-${id}-"]`)
+  await page.goto('05.Screen.html')
+  await expect(graphs).toHaveCount(2)
+  await expect(graphs.first()).not.toContainText('Module Pool')
+  await expect(node('PBO_D')).toContainText('PF-STATUS · Titlebar')
+  await expect(node('DESIGN')).not.toContainText(/PF-STATUS|Titlebar/)
+  for (const edge of ['PAI_D_PROCESS', 'PROCESS_REUSE', 'NEXT_PBO_D', 'NEXT_FIN']) {
+    await expect(detail.locator(`.flowchart-link[id*="-L_${edge}_"]`)).toHaveCount(1)
+  }
+  await page.goto('06.Modularization.html')
+  await expect(graphs).toHaveCount(2)
+  await expect(graphs.first()).toContainText('정상 종료 시 결과 복사')
+  await expect(node('RESULT')).toContainText('처리 결과 (EV_RESULT) · 안내 문구 (EV_MESSAGE)')
+  await expect(node('EXC')).toContainText('반환 코드 확인 (SY-SUBRC)')
+})
 
 for (const [url, title, label, sidebarName] of maps) {
   test(`${title}: direct URL renders original graph and viewer controls work`, async ({ page }) => {

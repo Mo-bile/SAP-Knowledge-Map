@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test'
 
 const maps = [
-  ['01.comprehensive%20map.html', [['SCR', '05.Screen.html'], ['PROG', '03.ABAP%20program.html'], ['SQL', '04.Open%20SQL.html'], ['DDIC', '02.DDIC.html']]],
+  ['01.comprehensive%20map.html', [['FM', '06.Modularization.html'], ['SCR', '05.Screen.html'], ['PROG', '03.ABAP%20program.html'], ['SQL', '04.Open%20SQL.html'], ['DDIC', '02.DDIC.html']]],
   ['02.DDIC.html', [['TBL_DEF', '03.ABAP%20program.html'], ['DB', '04.Open%20SQL.html']]],
-  ['03.ABAP%20program.html', [['SCR_GATE', '05.Screen.html'], ['E2', '05.Screen.html'], ['GLO', '02.DDIC.html'], ['SQL_GATE', '04.Open%20SQL.html']]],
+  ['03.ABAP%20program.html', [['MOD_GATE', '06.Modularization.html'], ['SCR_GATE', '05.Screen.html'], ['E2', '05.Screen.html', 1], ['GLO', '02.DDIC.html'], ['SQL_GATE', '04.Open%20SQL.html']]],
   ['04.Open%20SQL.html', [['REQ', '03.ABAP%20program.html'], ['DB', '02.DDIC.html'], ['MEM', '03.ABAP%20program.html']]],
-  ['05.Screen.html', [['UI_EL', '03.ABAP%20program.html'], ['BACK_ABAP', '03.ABAP%20program.html']]]
+  ['05.Screen.html', [['UI_EL', '03.ABAP%20program.html'], ['BACK_ABAP', '03.ABAP%20program.html'], ['PROCESS', '03.ABAP%20program.html', 1], ['REUSE', '06.Modularization.html', 1]]],
+  ['06.Modularization.html', [['CALLER', '03.ABAP%20program.html'], ['REQUEST', '03.ABAP%20program.html', 1]]]
 ]
 
 test('map links stay underlined and cursors distinguish zoom, pan and navigation', async ({ page }, testInfo) => {
@@ -40,9 +41,9 @@ for (const [source, links] of maps) {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     for (const fullscreen of [false, true]) {
-      for (const [node, target] of links) {
+      for (const [node, target, index = 0] of links) {
         await page.goto(source)
-        const diagram = page.locator('.mermaid').nth(node === 'E2' ? 1 : 0)
+        const diagram = page.locator('.mermaid').nth(index)
         await expect(diagram.locator('svg')).toBeVisible()
         if (fullscreen) {
           await diagram.focus()
